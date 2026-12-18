@@ -1,12 +1,7 @@
 import React, { useCallback } from "react";
 import { Pressable, StyleSheet, Vibration, View } from "react-native";
-import {
-  FontAwesome,
-  FontAwesome5,
-  Ionicons,
-  MaterialCommunityIcons,
-} from "@expo/vector-icons";
-import { styles } from "../styles/reader";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomSheetControllerProps, ReaderToolbarButtonProps } from "../types";
 
 const ToolbarButton = ({
@@ -26,14 +21,16 @@ const ToolbarButton = ({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={handlePress}
+      android_ripple={{ color: theme.colors.ripple, borderless: true }}
       style={({ pressed }) => [
         localStyles.button,
         {
-          backgroundColor: pressed
-            ? `${theme.colors.text}22`
-            : active
-            ? `${theme.colors.tint ?? theme.colors.text}28`
-            : theme.colors.secondary,
+          backgroundColor: active
+            ? theme.colors.accent
+            : pressed
+              ? theme.colors.surfaceStrong
+              : "transparent",
+          transform: [{ scale: pressed ? 0.92 : 1 }],
         },
       ]}
     >
@@ -54,23 +51,27 @@ const BottomSheetController = React.memo(
     showTextSermons = false,
     isVisible = true,
   }: BottomSheetControllerProps) => {
+    const insets = useSafeAreaInsets();
 
     if (!isVisible) return null;
 
-    const ink = theme.colors.text;
-    const muted = `${ink}A6`;
+    const ink = theme.colors.ink;
+    const muted = theme.colors.textMuted;
+    const onAccent = theme.colors.onAccent;
     const separatorStyle = [
       localStyles.separator,
-      { backgroundColor: `${ink}1A` },
+      { backgroundColor: theme.colors.divider },
     ];
 
     return (
       <View
         style={[
-          styles.bottomToolbar,
+          localStyles.dock,
           {
-            backgroundColor: theme.colors.primary,
-            borderColor: `${ink}1A`,
+            bottom: Math.max(insets.bottom + 10, 20),
+            backgroundColor: theme.colors.surfaceElevated,
+            borderColor: theme.colors.border,
+            shadowColor: theme.colors.shadow,
           },
         ]}
       >
@@ -80,45 +81,55 @@ const BottomSheetController = React.memo(
           theme={theme}
           active={showTextSermons}
         >
-          <MaterialCommunityIcons
-            name="book-open-page-variant"
-            size={22}
-            color={showTextSermons ? theme.colors.tint ?? ink : ink}
+          <Ionicons
+            name={showTextSermons ? "book" : "book-outline"}
+            size={19}
+            color={showTextSermons ? onAccent : ink}
           />
         </ToolbarButton>
+
         <View style={separatorStyle} />
+
         <ToolbarButton
           label="Previous paragraph"
           onPress={onScrollToPrev}
           theme={theme}
         >
-          <FontAwesome name="hand-o-up" size={22} color={muted} />
+          <Ionicons name="chevron-up" size={20} color={muted} />
         </ToolbarButton>
+
         <ToolbarButton
           label="Next paragraph"
           onPress={onScrollToNext}
           theme={theme}
         >
-          <FontAwesome name="hand-o-down" size={22} color={muted} />
+          <Ionicons name="chevron-down" size={20} color={muted} />
         </ToolbarButton>
+
         <View style={separatorStyle} />
+
         <ToolbarButton
           label="Bookmark a paragraph"
           onPress={onBookmarkPress}
           theme={theme}
         >
-          <Ionicons name="bookmarks" size={21} color={ink} />
+          <Ionicons name="bookmark-outline" size={19} color={ink} />
         </ToolbarButton>
+
         <ToolbarButton
           label="Highlight a paragraph"
           onPress={onHighlightPress}
           theme={theme}
         >
-          <FontAwesome5 name="highlighter" size={21} color={ink} />
+          <Ionicons name="brush-outline" size={19} color={ink} />
         </ToolbarButton>
-        <View style={separatorStyle} />
-        <ToolbarButton label="Search this sermon" onPress={onOpenSearch} theme={theme}>
-          <FontAwesome5 name="search-location" size={21} color={ink} />
+
+        <ToolbarButton
+          label="Search this sermon"
+          onPress={onOpenSearch}
+          theme={theme}
+        >
+          <Ionicons name="search-outline" size={19} color={ink} />
         </ToolbarButton>
       </View>
     );
@@ -128,18 +139,34 @@ const BottomSheetController = React.memo(
 BottomSheetController.displayName = "BottomSheetController";
 
 const localStyles = StyleSheet.create({
+  dock: {
+    position: "absolute",
+    left: 20,
+    right: 20,
+    height: 52,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 8,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 18,
+    elevation: 8,
+    zIndex: 200,
+  },
   button: {
     flex: 1,
-    minWidth: 44,
-    height: 44,
-    borderRadius: 11,
+    height: 38,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
   },
   separator: {
     width: StyleSheet.hairlineWidth,
     height: 18,
-    marginHorizontal: 1,
+    marginHorizontal: 2,
   },
 });
 

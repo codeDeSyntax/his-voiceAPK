@@ -25,6 +25,7 @@ import {
   MaterialIcons,
 } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styles from "../styles/search";
 import DraggableFloatingButton from "../../../shared/components/FloatButton";
 import { searchSermonsWithFTS } from "../../sermons/data/sermonDB";
@@ -145,8 +146,8 @@ const SearchLoader = ({ theme }: { theme: AppTheme }) => {
     };
   }, [dot1, dot2, dot3]);
 
-  const dotColor = theme.dark ? "#e6c3b8" : "#5d3211";
-  const labelColor = theme.dark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)";
+  const dotColor = theme.colors.accent;
+  const labelColor = theme.colors.textFaint;
 
   return (
     <View
@@ -211,9 +212,7 @@ const SearchActionButton = ({ theme, onPress, label = "Enter" }: { theme: AppThe
             style={[
               styles.searchButtonCore,
               {
-                backgroundColor: theme.dark
-                  ? "rgba(242,205,180,0.13)"
-                  : "rgba(93,50,17,0.82)",
+                backgroundColor: theme.colors.accent,
               },
             ]}
           >
@@ -221,13 +220,13 @@ const SearchActionButton = ({ theme, onPress, label = "Enter" }: { theme: AppThe
               <MaterialIcons
                 name="search"
                 size={18}
-                color={theme.dark ? "#e6c3b8" : "#ffffff"}
+                color={theme.colors.onAccent}
               />
               {label ? (
                 <Text
                   style={[
                     styles.searchButtonLabel,
-                    { color: theme.dark ? "#e6c3b8" : "#ffffff" },
+                    { color: theme.colors.onAccent },
                   ]}
                 >
                   {label}
@@ -251,6 +250,7 @@ const SermonSearch = () => {
     setExpandedSearchResults,
   } = useAppContext();
   const navigation = useRouter();
+  const insets = useSafeAreaInsets();
 
   const [loading, setLoading] = useState(false);
   const [found, setFound] = useState(true);
@@ -366,18 +366,10 @@ const SermonSearch = () => {
     ({ item: sermon, index }: { item: SermonSearchResult; index: number }) => {
       const showExpanded = expandedSearchResults.has(index);
       const isEven = index % 2 === 0;
-      const accentColor = theme.dark ? "rgba(230,195,184,0.92)" : "#5d3211";
-      const highlightBg = theme.dark
-        ? "rgba(230,195,184,0.2)"
-        : "rgba(93,50,17,0.16)";
-      const highlightFg = theme.dark ? "#f8e3d5" : "#5d3211";
-      const backgroundColor = theme.dark
-        ? isEven
-          ? "rgba(242, 205, 180, 0.02)"
-          : "transparent"
-        : isEven
-          ? "rgba(93, 50, 17, 0.02)"
-          : "transparent";
+      const accentColor = theme.colors.accent;
+      const highlightBg = theme.colors.highlightBg;
+      const highlightFg = theme.colors.highlightFg;
+      const backgroundColor = "transparent";
       const metaLabel = [
         sermon.year || "Unknown year",
         sermon.location,
@@ -402,16 +394,15 @@ const SermonSearch = () => {
                 style={[
                   styles.resultIconCircle,
                   {
-                    backgroundColor: theme.dark
-                      ? "rgba(60, 50, 44, 0.85)"
-                      : "rgba(250, 238, 209, 0.85)",
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
                   },
                 ]}
               >
                 <MaterialIcons
                   name="article"
-                  size={22}
-                  color={theme.dark ? "#fdcfad" : "#5d3211"}
+                  size={18}
+                  color={theme.colors.accent}
                 />
               </View>
 
@@ -420,7 +411,7 @@ const SermonSearch = () => {
                   style={[
                     styles.resultTitle,
                     {
-                      color: theme.dark ? "#fae7da" : theme.colors.text,
+                      color: theme.colors.ink,
                       fontFamily: "Merriweather",
                     },
                   ]}
@@ -434,9 +425,7 @@ const SermonSearch = () => {
                     style={[
                       styles.resultMetaText,
                       {
-                        color: theme.dark
-                          ? theme.colors.text + "70"
-                          : "#5d321180",
+                        color: theme.colors.textMuted,
                       },
                     ]}
                     numberOfLines={1}
@@ -449,9 +438,7 @@ const SermonSearch = () => {
                       style={[
                         styles.resultMetaText,
                         {
-                          color: theme.dark
-                            ? theme.colors.text + "62"
-                            : "#5d321168",
+                          color: theme.colors.textMuted,
                         },
                       ]}
                       numberOfLines={1}
@@ -464,16 +451,15 @@ const SermonSearch = () => {
                     style={[
                       styles.resultMatchPill,
                       {
-                        backgroundColor: theme.dark
-                          ? "rgba(242,205,180,0.08)"
-                          : "rgba(93,50,17,0.08)",
+                        backgroundColor: theme.colors.surfaceStrong,
+                        borderColor: theme.colors.border,
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.resultMatchPillText,
-                        { color: theme.dark ? "#f2cdb4" : "#5d3211" },
+                        { color: theme.colors.accent },
                       ]}
                     >
                       {sermon.totalMatches}{" "}
@@ -496,27 +482,21 @@ const SermonSearch = () => {
               {/* Show first match when collapsed, all matches when expanded */}
               {showExpanded ? (
                 // Show all matches as separate clickable items
-                <View style={{ marginTop: 2 }}>
+                <View style={{ marginTop: 6 }}>
                   <View style={styles.expandedMetaRow}>
                     <View style={styles.treeMetaRow}>
                       <View
                         style={[
                           styles.treeRootDot,
-                          {
-                            backgroundColor: theme.dark
-                              ? "rgba(242,205,180,0.70)"
-                              : "rgba(93,50,17,0.55)",
-                          },
+                          { backgroundColor: theme.colors.accent },
                         ]}
                       />
                       <Text
                         style={[
                           styles.paragraphLabel,
                           {
-                            color: theme.dark
-                              ? "rgba(255,255,255,0.62)"
-                              : "rgba(93,50,17,0.78)",
-                            fontFamily: "ZillaSlab",
+                            color: theme.colors.textMuted,
+                            fontFamily: "ZillaSlab-SemiBold",
                           },
                         ]}
                         numberOfLines={1}
@@ -524,20 +504,6 @@ const SermonSearch = () => {
                         {metaLabel}
                       </Text>
                     </View>
-                    <TouchableOpacity
-                      style={styles.expandCaretExpanded}
-                      onPress={(e) => {
-                        e.stopPropagation();
-                        toggleResultExpanded(index);
-                      }}
-                    >
-                      <MaterialIcons
-                        name="expand-less"
-                        size={24}
-                        color={theme.colors.text}
-                        style={{ opacity: 0.7 }}
-                      />
-                    </TouchableOpacity>
                   </View>
                   {sermon.allMatches.map((match, matchIndex) => {
                     // Generate unique context for this specific match
@@ -560,22 +526,14 @@ const SermonSearch = () => {
                             <View
                               style={[
                                 styles.treeRail,
-                                {
-                                  backgroundColor: theme.dark
-                                    ? "rgba(242,205,180,0.15)"
-                                    : "rgba(93,50,17,0.13)",
-                                },
+                                { backgroundColor: theme.colors.divider },
                               ]}
                             />
                           )}
                           <View
                             style={[
                               styles.treeJoint,
-                              {
-                                borderColor: theme.dark
-                                  ? "rgba(242,205,180,0.20)"
-                                  : "rgba(93,50,17,0.18)",
-                              },
+                              { borderColor: theme.colors.border },
                             ]}
                           />
                         </View>
@@ -583,9 +541,8 @@ const SermonSearch = () => {
                           style={[
                             styles.individualMatch,
                             {
-                              backgroundColor: theme.dark
-                                ? "rgba(230, 195, 184, 0.07)"
-                                : "rgba(93, 50, 17, 0.04)",
+                              backgroundColor: theme.colors.surfaceElevated,
+                              borderColor: theme.colors.divider,
                             },
                           ]}
                           onPress={(e) => {
@@ -598,9 +555,7 @@ const SermonSearch = () => {
                             style={[
                               styles.matchContext,
                               {
-                                color: theme.dark
-                                  ? "rgba(255,255,255,0.8)"
-                                  : "#5d3211",
+                                color: theme.colors.text,
                                 fontFamily: "ZillaSlab",
                               },
                             ]}
@@ -653,11 +608,7 @@ const SermonSearch = () => {
           <View
             style={[
               styles.resultSeparator,
-              {
-                backgroundColor: theme.dark
-                  ? "rgba(255,255,255,0.1)"
-                  : "rgba(0,0,0,0.1)",
-              },
+              { backgroundColor: theme.colors.divider },
             ]}
           />
         </TouchableOpacity>
@@ -798,17 +749,15 @@ const SermonSearch = () => {
       ]}
     >
       <DraggableFloatingButton />
-      <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: theme.colors.text }]}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <Text style={[styles.headerTitle, { color: theme.colors.ink }]}>
           Search
         </Text>
         <Text
           style={[
             styles.headerSubtitle,
             {
-              color: theme.dark
-                ? "rgba(255,255,255,0.28)"
-                : "rgba(93, 50, 17, 0.45)",
+              color: theme.colors.textFaint,
             },
           ]}
         >
@@ -821,18 +770,15 @@ const SermonSearch = () => {
           style={[
             styles.inputWrapper,
             {
-              backgroundColor: theme.dark
-                ? "rgba(255,255,255,0.085)"
-                : "rgba(93, 50, 17, 0.070)",
+              backgroundColor: theme.colors.surfaceElevated,
+              borderColor: theme.colors.border,
             },
           ]}
         >
           <Feather
             name="search"
             size={19}
-            color={
-              theme.dark ? "rgba(242,205,180,0.58)" : "rgba(93,50,17,0.52)"
-            }
+            color={theme.colors.textMuted}
             style={styles.searchIcon}
           />
           <TextInput
@@ -840,7 +786,7 @@ const SermonSearch = () => {
             style={[
               styles.searchInput,
               {
-                color: theme.dark ? theme.colors.text : "#1a0e07",
+                color: theme.colors.text,
                 fontFamily: "ZillaSlab",
                 fontSize: 15,
               },
@@ -851,10 +797,8 @@ const SermonSearch = () => {
               setSearchPhrase(e);
               setFound(true);
             }}
-            placeholderTextColor={
-              theme.dark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)"
-            }
-            selectionColor={theme.dark ? theme.colors.text : "#5d3211"}
+            placeholderTextColor={theme.colors.textFaint}
+            selectionColor={theme.colors.accent}
             returnKeyType="search"
             onSubmitEditing={handleSearch}
             keyboardAppearance={theme.dark ? "dark" : "light"}
@@ -867,11 +811,7 @@ const SermonSearch = () => {
               <AntDesign
                 name="close"
                 size={14}
-                color={
-                  theme.dark
-                    ? "rgba(242,205,180,0.70)"
-                    : "rgba(40,20,10,0.58)"
-                }
+                color={theme.colors.textMuted}
               />
             </TouchableOpacity>
           )}

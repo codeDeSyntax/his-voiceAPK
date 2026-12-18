@@ -38,15 +38,15 @@ const getFallbackPalette = (theme: AppTheme): EndnotePalette => {
   const dark = theme?.dark || false;
   return {
     isDark: dark,
-    surface: dark ? "#1b1310" : "#fdfaf7",
-    text: dark ? "rgba(255,255,255,0.88)" : "#3a1f08",
-    mutedText: dark ? "rgba(255,255,255,0.42)" : "rgba(93,50,17,0.4)",
-    accent: dark ? "#d57a3e" : "#5d3211",
-    accentSoft: dark ? "rgba(213,122,62,0.14)" : "rgba(93,50,17,0.08)",
-    highlightBg: dark ? "rgba(213,122,62,0.28)" : "rgba(93,50,17,0.24)",
-    highlightFg: dark ? "#fff0e4" : "#3a1f08",
-    divider: dark ? "rgba(255,255,255,0.08)" : "rgba(93,50,17,0.08)",
-    buttonTextOnAccent: "#ffffff",
+    surface: theme.colors.surfaceElevated,
+    text: theme.colors.text,
+    mutedText: theme.colors.textMuted,
+    accent: theme.colors.accent,
+    accentSoft: theme.colors.surface,
+    highlightBg: theme.colors.highlightBg,
+    highlightFg: theme.colors.highlightFg,
+    divider: theme.colors.divider,
+    buttonTextOnAccent: theme.colors.onAccent,
   };
 };
 
@@ -285,11 +285,9 @@ const HighlightedText = ({
   if (!text) return null;
 
   const isDark = palette?.isDark ?? theme.dark;
-  const normalFg =
-    palette?.text || (isDark ? "rgba(255,255,255,0.85)" : "#3a1f08");
-  const highlightBg =
-    palette?.highlightBg || (isDark ? "#5d321170" : "#5d321125");
-  const highlightFg = palette?.highlightFg || (isDark ? "#f8e3d5" : "#5d3211");
+  const normalFg = palette?.text || theme.colors.text;
+  const highlightBg = palette?.highlightBg || theme.colors.highlightBg;
+  const highlightFg = palette?.highlightFg || theme.colors.highlightFg;
 
   if (!searchQuery) {
     return (
@@ -454,10 +452,8 @@ const ResultItem = React.memo(function ResultItem({
 }: EndnoteResultItemProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const isDark = palette?.isDark ?? theme.dark;
-  const accentColor = palette?.accent || (isDark ? "#d57a3e" : "#5d3211");
-  const subtleText =
-    palette?.mutedText ||
-    (isDark ? "rgba(255,255,255,0.28)" : "rgba(93,50,17,0.4)");
+  const accentColor = palette?.accent || theme.colors.accent;
+  const subtleText = palette?.mutedText || theme.colors.textMuted;
 
   // For ExactPhrase: extract the exact highlighted phrase from the API fragment
   // so HighlightedText uses the verbatim database text (correct case, em-dashes, etc.)

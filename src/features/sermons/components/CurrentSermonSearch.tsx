@@ -77,8 +77,8 @@ const SearchLoader = ({ theme }: { theme: AppTheme }) => {
     };
   }, []);
 
-  const dotColor = theme.dark ? "#e6c3b8" : "#5d3211";
-  const labelColor = theme.dark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)";
+  const dotColor = theme.colors.accent;
+  const labelColor = theme.colors.textFaint;
 
   return (
     <View
@@ -142,9 +142,7 @@ const SearchActionButton = ({ theme, onPress, label = "Enter" }: { theme: AppThe
             style={[
               styles.searchButtonCore,
               {
-                backgroundColor: theme.dark
-                  ? "rgba(242,205,180,0.13)"
-                  : "rgba(93,50,17,0.82)",
+                backgroundColor: theme.colors.accent,
               },
             ]}
           >
@@ -152,13 +150,13 @@ const SearchActionButton = ({ theme, onPress, label = "Enter" }: { theme: AppThe
               <MaterialIcons
                 name="search"
                 size={18}
-                color={theme.dark ? "#e6c3b8" : "#ffffff"}
+                color={theme.colors.onAccent}
               />
               {label ? (
                 <Text
                   style={[
                     styles.searchButtonLabel,
-                    { color: theme.dark ? "#e6c3b8" : "#ffffff" },
+                    { color: theme.colors.onAccent },
                   ]}
                 >
                   {label}
@@ -291,14 +289,10 @@ const CurrentSermonSearch = ({
 
   if (!visible) return null;
 
-  const accentColor = theme.dark ? "rgba(230,195,184,0.92)" : "#5d3211";
-  const highlightBg = theme.dark
-    ? "rgba(230,195,184,0.2)"
-    : "rgba(93,50,17,0.16)";
-  const highlightFg = theme.dark ? "#f8e3d5" : "#5d3211";
-  const subtleText = theme.dark
-    ? "rgba(255,255,255,0.28)"
-    : "rgba(93,50,17,0.4)";
+  const accentColor = theme.colors.accent;
+  const highlightBg = theme.colors.highlightBg;
+  const highlightFg = theme.colors.highlightFg;
+  const subtleText = theme.colors.textMuted;
 
   return (
     <View
@@ -313,9 +307,7 @@ const CurrentSermonSearch = ({
           style={[
             styles.header,
             {
-              borderBottomColor: theme.dark
-                ? "rgba(80, 61, 49, 0.6)"
-                : "rgba(93, 50, 17, 0.1)",
+              borderBottomColor: theme.colors.divider,
             },
           ]}
         >
@@ -341,18 +333,14 @@ const CurrentSermonSearch = ({
             style={[
               styles.inputWrapper,
               {
-                backgroundColor: theme.dark
-                  ? "rgba(255,255,255,0.085)"
-                  : "rgba(93, 50, 17, 0.070)",
+                backgroundColor: theme.colors.surface,
               },
             ]}
           >
             <Feather
               name="search"
               size={19}
-              color={
-                theme.dark ? "rgba(242,205,180,0.58)" : "rgba(93,50,17,0.52)"
-              }
+              color={theme.colors.textMuted}
               style={styles.searchIcon}
             />
             <TextInput
@@ -360,14 +348,12 @@ const CurrentSermonSearch = ({
               style={[
                 styles.searchInput,
                 {
-                  color: theme.dark ? theme.colors.text : "#1a0e07",
+                  color: theme.colors.text,
                   fontFamily: "ZillaSlab",
                 },
               ]}
               placeholder="Search paragraphs or phrases..."
-              placeholderTextColor={
-                theme.dark ? "rgba(255,255,255,0.3)" : "rgba(93,50,17,0.35)"
-              }
+              placeholderTextColor={theme.colors.textFaint}
               value={searchPhrase}
               onChangeText={(text) => {
                 setSearchPhrase(text);
@@ -388,9 +374,7 @@ const CurrentSermonSearch = ({
                 style={[
                   styles.inlineClearButton,
                   {
-                    backgroundColor: theme.dark
-                      ? "rgba(242,205,180,0.12)"
-                      : "rgba(93,50,17,0.11)",
+                    backgroundColor: theme.colors.surfaceStrong,
                   },
                 ]}
                 activeOpacity={0.72}
@@ -398,11 +382,7 @@ const CurrentSermonSearch = ({
                 <Feather
                   name="x"
                   size={14}
-                  color={
-                    theme.dark
-                      ? "rgba(242,205,180,0.70)"
-                      : "rgba(40,20,10,0.58)"
-                  }
+                  color={theme.colors.textMuted}
                 />
               </TouchableOpacity>
             )}
@@ -435,86 +415,69 @@ const CurrentSermonSearch = ({
             showsVerticalScrollIndicator={false}
           >
             {searchResults.map((result, index) => (
-              <TouchableOpacity
-                key={`${result.index}-${index}`}
-                style={[
-                  styles.resultItem,
-                  {
-                    backgroundColor: "transparent",
-                  },
-                ]}
-                onPress={() => handleResultPress(result)}
-                activeOpacity={0.7}
-              >
-                <View
-                  style={[
-                    styles.resultContent,
+              <View key={`${result.index}-${index}`}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.resultItem,
                     {
-                      backgroundColor: theme.dark
-                        ? index % 2 === 0
-                          ? "rgba(230,195,184,0.07)"
-                          : "rgba(230,195,184,0.045)"
-                        : index % 2 === 0
-                          ? "rgba(93,50,17,0.055)"
-                          : "rgba(93,50,17,0.035)",
+                      backgroundColor: pressed
+                        ? theme.colors.surface
+                        : "transparent",
                     },
                   ]}
+                  onPress={() => handleResultPress(result)}
+                  android_ripple={{ color: theme.colors.ripple }}
                 >
-                  <Text
-                    style={[
-                      styles.resultContext,
-                      {
-                        color: theme.dark
-                          ? "rgba(255,255,255,0.82)"
-                          : "#3a1f08",
-                        fontFamily: "ZillaSlab",
-                      },
-                    ]}
-                    numberOfLines={4}
-                  >
+                  <View style={styles.resultContent}>
                     <Text
                       style={[
-                        styles.paragraphInlineTag,
+                        styles.resultContext,
                         {
-                          color: accentColor,
-                          backgroundColor: theme.dark
-                            ? index % 2 === 0
-                              ? "rgba(230,195,184,0.18)"
-                              : "rgba(230,195,184,0.13)"
-                            : index % 2 === 0
-                              ? "rgba(93,50,17,0.15)"
-                              : "rgba(93,50,17,0.1)",
-                          borderColor: theme.dark
-                            ? "rgba(230,195,184,0.34)"
-                            : "rgba(93,50,17,0.25)",
+                          color: theme.colors.text,
+                          fontFamily: "ZillaSlab",
                         },
                       ]}
+                      numberOfLines={4}
                     >
-                      P{result.index + 1}
+                      <Text
+                        style={[
+                          styles.paragraphInlineTag,
+                          { color: accentColor },
+                        ]}
+                      >
+                        P{result.index + 1} ·{" "}
+                      </Text>
+                      {result.context.split("**").map((part, partIndex) => {
+                        const isHighlight = partIndex % 2 === 1;
+                        return (
+                          <Text
+                            key={partIndex}
+                            style={
+                              isHighlight
+                                ? {
+                                    backgroundColor: highlightBg,
+                                    color: highlightFg,
+                                    fontFamily: "ZillaSlabsm",
+                                  }
+                                : undefined
+                            }
+                          >
+                            {part}
+                          </Text>
+                        );
+                      })}
                     </Text>
-                    <Text>{"  "}</Text>
-                    {result.context.split("**").map((part, partIndex) => {
-                      const isHighlight = partIndex % 2 === 1;
-                      return (
-                        <Text
-                          key={partIndex}
-                          style={
-                            isHighlight
-                              ? {
-                                  backgroundColor: highlightBg,
-                                  color: highlightFg,
-                                  fontFamily: "ZillaSlabsm",
-                                }
-                              : undefined
-                          }
-                        >
-                          {part}
-                        </Text>
-                      );
-                    })}
-                  </Text>
-                </View>
-              </TouchableOpacity>
+                  </View>
+                </Pressable>
+                {index < searchResults.length - 1 && (
+                  <View
+                    style={[
+                      styles.resultSeparator,
+                      { backgroundColor: theme.colors.divider },
+                    ]}
+                  />
+                )}
+              </View>
             ))}
 
             {/* No Results */}
@@ -523,18 +486,14 @@ const CurrentSermonSearch = ({
                 <Feather
                   name="search"
                   size={40}
-                  color={
-                    theme.dark ? "rgba(255,255,255,0.15)" : "rgba(93,50,17,0.2)"
-                  }
+                  color={theme.colors.textFaint}
                   style={{ marginBottom: 16 }}
                 />
                 <Text
                   style={[
                     styles.emptyStateTitle,
                     {
-                      color: theme.dark
-                        ? "rgba(255,255,255,0.5)"
-                        : "rgba(93,50,17,0.6)",
+                      color: theme.colors.textMuted,
                     },
                   ]}
                 >
@@ -552,20 +511,14 @@ const CurrentSermonSearch = ({
                 <Feather
                   name="search"
                   size={40}
-                  color={
-                    theme.dark
-                      ? "rgba(255,255,255,0.12)"
-                      : "rgba(93,50,17,0.15)"
-                  }
+                  color={theme.colors.textFaint}
                   style={{ marginBottom: 16 }}
                 />
                 <Text
                   style={[
                     styles.emptyStateTitle,
                     {
-                      color: theme.dark
-                        ? "rgba(255,255,255,0.45)"
-                        : "rgba(93,50,17,0.55)",
+                      color: theme.colors.textMuted,
                     },
                   ]}
                 >
@@ -703,19 +656,13 @@ const styles = StyleSheet.create({
   },
   resultsContainer: {
     flex: 1,
-    paddingHorizontal: 8,
   },
   resultItem: {
-    paddingVertical: 5,
-    paddingHorizontal: 4,
-    marginBottom: 5,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
   },
   resultContent: {
     flex: 1,
-    paddingVertical: 9,
-    paddingHorizontal: 11,
-    borderRadius: 10,
-    overflow: "hidden",
   },
   paragraphInfo: {
     flexDirection: "row",
@@ -732,24 +679,16 @@ const styles = StyleSheet.create({
   resultContext: {
     fontSize: 15,
     lineHeight: 23,
-    paddingRight: 10,
-    opacity: 0.9,
   },
   paragraphInlineTag: {
-    fontSize: 13,
-    fontFamily: "ZillaSlabsm",
-    fontWeight: "700",
-    letterSpacing: 0.25,
+    fontSize: 12,
+    fontFamily: "ZillaSlab-SemiBold",
+    letterSpacing: 0.4,
     textTransform: "uppercase",
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    overflow: "hidden",
   },
   resultSeparator: {
     height: StyleSheet.hairlineWidth,
-    marginTop: 6,
+    marginHorizontal: 20,
   },
   emptyStateContainer: {
     alignItems: "center",

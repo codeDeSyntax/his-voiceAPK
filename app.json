@@ -19,7 +19,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#221b17"
+        "backgroundColor": "#0B0B0D"
       },
       "package": "com.boblambert.hisvoice",
       "versionCode": 18,
@@ -41,11 +41,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#faeed1",
+          "backgroundColor": "#FFFFFF",
           "image": "./assets/splash-text-light.png",
           "dark": {
             "image": "./assets/splash-text-dark.png",
-            "backgroundColor": "#221b17"
+            "backgroundColor": "#0B0B0D"
           },
           "imageWidth": 240
         }

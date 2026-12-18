@@ -8,32 +8,28 @@ const getGlassColors = (theme: AppTheme, selected = false) => {
 
   return {
     baseColor: selected
-      ? dark
-        ? "rgba(213, 122, 62, 0.22)"
-        : "rgba(213, 122, 62, 0.14)"
+      ? theme.colors.surfaceStrong
       : dark
-        ? "rgba(66, 54, 47, 0.54)"
-        : "rgba(255, 248, 232, 0.52)",
+        ? "rgba(32, 32, 36, 0.72)"
+        : "rgba(248, 248, 250, 0.78)",
     topGlow: dark
-      ? "rgba(242, 205, 180, 0.10)"
-      : "rgba(255, 255, 255, 0.58)",
+      ? "rgba(255, 255, 255, 0.10)"
+      : "rgba(255, 255, 255, 0.85)",
     glint: dark
-      ? "rgba(255, 255, 255, 0.12)"
-      : "rgba(255, 255, 255, 0.52)",
+      ? "rgba(255, 255, 255, 0.14)"
+      : "rgba(255, 255, 255, 0.65)",
     lowerShade: dark
-      ? "rgba(0, 0, 0, 0.18)"
-      : "rgba(93, 50, 17, 0.045)",
+      ? "rgba(0, 0, 0, 0.22)"
+      : "rgba(17, 17, 17, 0.04)",
     rimColor: selected
-      ? dark
-        ? "rgba(251, 193, 162, 0.42)"
-        : "rgba(213, 122, 62, 0.38)"
+      ? theme.colors.accent
       : dark
-        ? "rgba(242, 205, 180, 0.18)"
-        : "rgba(255, 255, 255, 0.62)",
+        ? "rgba(255, 255, 255, 0.16)"
+        : "rgba(17, 17, 17, 0.12)",
     lowerRimColor: dark
-      ? "rgba(0, 0, 0, 0.26)"
-      : "rgba(93, 50, 17, 0.16)",
-    shadowColor: dark ? "#000" : "#5d3211",
+      ? "rgba(0, 0, 0, 0.30)"
+      : "rgba(17, 17, 17, 0.14)",
+    shadowColor: theme.colors.shadow,
   };
 };
 
@@ -314,21 +310,19 @@ export const glassButton = (theme: AppTheme, size = 40) => ({
   height: size,
   borderRadius: size / 2,
   backgroundColor: theme.dark
-    ? "rgba(66, 54, 47, 0.54)"
-    : "rgba(255, 248, 232, 0.52)",
+    ? "rgba(32, 32, 36, 0.72)"
+    : "rgba(248, 248, 250, 0.78)",
   borderWidth: 1,
-  borderColor: theme.dark
-    ? "rgba(242, 205, 180, 0.18)"
-    : "rgba(255, 255, 255, 0.62)",
+  borderColor: theme.colors.border,
   borderTopColor: theme.dark
-    ? "rgba(242, 205, 180, 0.24)"
-    : "rgba(255, 255, 255, 0.74)",
+    ? "rgba(255, 255, 255, 0.20)"
+    : "rgba(255, 255, 255, 0.85)",
   borderBottomColor: theme.dark
-    ? "rgba(0, 0, 0, 0.26)"
-    : "rgba(93, 50, 17, 0.16)",
+    ? "rgba(0, 0, 0, 0.30)"
+    : "rgba(17, 17, 17, 0.14)",
   alignItems: "center",
   justifyContent: "center",
-  shadowColor: theme.dark ? "#000" : "#5d3211",
+  shadowColor: theme.colors.shadow,
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: theme.dark ? 0.28 : 0.12,
   shadowRadius: 9,

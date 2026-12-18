@@ -761,14 +761,9 @@ const CurrentSermon = React.memo(() => {
 
   // ─── Book-style chapter header ────────────────────────────────────────────
   const ListHeader = useMemo(() => {
-    const isDark = theme.dark;
-    const titleColor = isDark ? "#fce5d8ff" : "#1a0e07";
-    const metaColor = isDark
-      ? "rgba(242, 205, 180, 0.55)"
-      : "rgba(93, 50, 17, 0.5)";
-    const ruleColor = isDark
-      ? "rgba(242, 205, 180, 0.12)"
-      : "rgba(93, 50, 17, 0.10)";
+    const titleColor = theme.colors.ink;
+    const metaColor = theme.colors.textMuted;
+    const ruleColor = theme.colors.divider;
     const titleSize = responsiveFontSize(22);
 
     // Build meta line: "Date  ·  Location"
@@ -893,11 +888,9 @@ const CurrentSermon = React.memo(() => {
                   style={[
                     styles.pageShadowLeft,
                     {
-                      // React Native gradient via inline style not possible;
-                      // use a semi-transparent overlay instead
                       backgroundColor: theme.dark
                         ? "rgba(0,0,0,0.18)"
-                        : "rgba(93,50,17,0.06)",
+                        : "rgba(0,0,0,0.035)",
                     },
                   ]}
                 />
@@ -909,7 +902,7 @@ const CurrentSermon = React.memo(() => {
                     {
                       backgroundColor: theme.dark
                         ? "rgba(0,0,0,0.18)"
-                        : "rgba(93,50,17,0.06)",
+                        : "rgba(0,0,0,0.035)",
                     },
                   ]}
                 />

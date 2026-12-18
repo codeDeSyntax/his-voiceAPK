@@ -158,7 +158,7 @@ const renderTextWithStyledNumbersOnly = (
         style={{
           fontSize: responsiveFontSize(80),
           fontFamily: "Serif",
-          color: theme.dark ? theme.colors.hlight : "#5d3211", // Theme-appropriate color
+          color: theme.colors.hlight, // Theme-appropriate color
         }}
       >
         {paragraphNumber}.{" "}
@@ -259,7 +259,7 @@ const EndnoteText = React.memo(({ parts, theme, settings, searchPhrase }: Endnot
             style={{
               fontSize: readingFontSize(settings.fontSize),
               fontFamily: "ZillaSlab",
-              color: theme.dark ? theme.colors.hlight : "#5d3211",
+              color: theme.colors.hlight,
               textDecorationLine: "underline",
               lineHeight: readingLineHeight(settings.fontSize),
             }}
@@ -274,7 +274,7 @@ const EndnoteText = React.memo(({ parts, theme, settings, searchPhrase }: Endnot
             style={{
               fontSize: readingFontSize(settings.fontSize),
               fontFamily: "ZillaSlab",
-              color: theme.dark ? theme.colors.hlight : "#5d3211",
+              color: theme.colors.hlight,
               textDecorationLine: "underline",
               lineHeight: readingLineHeight(settings.fontSize),
             }}
@@ -318,7 +318,7 @@ const EndnoteWithTitleText = React.memo(
                 style={{
                   fontSize: readingFontSize(settings.fontSize),
                   fontFamily: "ZillaSlab",
-                  color: theme.dark ? theme.colors.hlight : "#5d3211",
+                  color: theme.colors.hlight,
                   textDecorationLine: "underline",
                   lineHeight: readingLineHeight(settings.fontSize),
                 }}
@@ -683,12 +683,10 @@ const ParagraphText = React.memo(
     // Selection highlight colour — warm amber/brown matching the app palette.
     // Flows through to TextView.setHighlightColor() on Android; on iOS it
     // sets the UITextView selection bar colour via tintColor.
-    const selectionColor = theme.dark
-      ? "rgba(213, 122, 62, 0.45)" // warm orange, dark mode
-      : "rgba(93, 50, 17, 0.3)"; // deep brown, light mode
+    const selectionColor = theme.colors.highlightBg;
 
     // ── Inline paragraph number style (flows with text) ────────────────────
-    const accentColor = theme.dark ? "#fab17a" : "#5d3211";
+    const accentColor = theme.colors.accent;
     // System font (no fontFamily) so fontWeight:"700" renders properly —
     // ZillaSlab does not ship a bold variant, so bold has no effect on it.
     const inlineNumberStyle: import("react-native").TextStyle = {
@@ -738,8 +736,8 @@ const ParagraphText = React.memo(
             {processedText.type === "endnote_with_title"
               ? (processedText.parts ?? []).map((part: string, partIndex: number) => {
                   const regions = processedText.regions ?? [];
-                  // Link-like color: bright amber/orange in dark, rich brown in light
-                  const linkColor = theme.dark ? "#f0b38b" : "#7a3b10";
+                  // Link-like color: theme accent
+                  const linkColor = theme.colors.accent;
 
                   // Determine which endnote region (if any) this part belongs to
                   let regionIndex = -1;
@@ -799,15 +797,13 @@ const ParagraphText = React.memo(
                           onPress={clickHandler}
                           suppressHighlighting={false}
                           style={{
-                            color: theme.dark ? "white" : "#7a3b10",
+                            color: theme.colors.ink,
                             fontFamily: "cursive",
                             fontSize: readingFontSize(settings?.fontSize || 22),
                             lineHeight: readingLineHeight(
                               settings?.fontSize || 22,
                             ),
-                            backgroundColor: theme.dark
-                              ? "#5d321160"
-                              : "#f8904120",
+                            backgroundColor: theme.colors.highlightBg,
                             // textDecorationLine: "underline",
                           }}
                         >

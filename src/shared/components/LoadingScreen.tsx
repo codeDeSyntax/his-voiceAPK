@@ -1,6 +1,7 @@
 import React from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Spinner } from "./Loader";
+import { DARK_COLORS } from "../theme/theme";
 
 const LoaderScreen = () => {
   return (
@@ -19,7 +20,7 @@ const LoaderScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#1a130e",
+    backgroundColor: DARK_COLORS.background,
     justifyContent: "center",
     alignItems: "center",
   },

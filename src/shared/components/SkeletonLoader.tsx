@@ -37,8 +37,8 @@ const SkeletonLoader = ({ theme, count = 10 }: SkeletonLoaderProps) => {
       <LinearGradient
         colors={
           theme.dark
-            ? ["transparent", "rgba(242, 205, 180, 0.14)", "transparent"]
-            : ["transparent", "rgba(93, 50, 17, 0.11)", "transparent"]
+            ? ["transparent", "rgba(255, 255, 255, 0.12)", "transparent"]
+            : ["transparent", "rgba(17, 17, 17, 0.08)", "transparent"]
         }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
@@ -47,15 +47,9 @@ const SkeletonLoader = ({ theme, count = 10 }: SkeletonLoaderProps) => {
     </Animated.View>
   );
 
-  const blockColor = theme.dark
-    ? "rgba(242, 205, 180, 0.09)"
-    : "rgba(93, 50, 17, 0.065)";
-  const faintBlockColor = theme.dark
-    ? "rgba(242, 205, 180, 0.065)"
-    : "rgba(93, 50, 17, 0.045)";
-  const separatorColor = theme.dark
-    ? "rgba(242, 205, 180, 0.10)"
-    : "rgba(93, 50, 17, 0.15)";
+  const blockColor = theme.colors.surfaceStrong;
+  const faintBlockColor = theme.colors.surface;
+  const separatorColor = theme.colors.divider;
 
   
 

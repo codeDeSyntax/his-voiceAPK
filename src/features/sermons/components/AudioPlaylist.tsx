@@ -30,10 +30,9 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Theme colors
-  const isDark = theme.dark;
   const bgColor = theme.colors.background;
   const textColor = theme.colors.text;
-  const accentColor = theme.colors.primary;
+  const accentColor = theme.colors.accent;
 
   // Focus animation for search input - matching SearchHeader
   const handleSearchFocus = useCallback(() => {
@@ -55,16 +54,16 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
   const animatedBg = focusAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [
-      isDark ? "rgba(255,255,255,0.07)" : "rgba(93,50,17,0.05)",
-      isDark ? "rgba(255,255,255,0.11)" : "rgba(93,50,17,0.08)",
+      theme.colors.surface,
+      theme.colors.surfaceStrong,
     ],
   });
 
   const animatedBorder = focusAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [
-      isDark ? "rgba(255,255,255,0.09)" : "rgba(93,50,17,0.18)",
-      isDark ? "rgba(242,205,180,0.30)" : "rgba(93,50,17,0.35)",
+      theme.colors.divider,
+      theme.colors.border,
     ],
   });
 
@@ -125,26 +124,18 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
             styles.compactRow,
             {
               backgroundColor: pressed
-                ? isDark
-                  ? "rgba(242, 205, 180, 0.12)"
-                  : "rgba(93, 50, 17, 0.10)"
+                ? theme.colors.surfaceStrong
                 : isPlaying
-                  ? isDark
-                    ? "rgba(242, 205, 180, 0.06)"
-                    : "rgba(93, 50, 17, 0.05)"
+                  ? theme.colors.surfaceStrong
                   : index % 2 === 0
-                    ? isDark
-                      ? "rgba(242, 205, 180, 0.02)"
-                      : "rgba(93, 50, 17, 0.02)"
+                    ? theme.colors.surface
                     : "transparent",
               borderLeftWidth: 2,
               borderLeftColor: isPlaying ? accentColor : "transparent",
             },
           ]}
           android_ripple={{
-            color: isDark
-              ? "rgba(242, 205, 180, 0.08)"
-              : "rgba(93, 50, 17, 0.08)",
+            color: theme.colors.ripple,
           }}
           onPress={() => {
             onSermonSelect(item);
@@ -177,9 +168,7 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
                   style={[
                     styles.compactDate,
                     {
-                      color: isDark
-                        ? textColor + "70"
-                        : "#5d321180",
+                      color: theme.colors.textMuted,
                     },
                   ]}
                   numberOfLines={1}
@@ -199,7 +188,7 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
               <Ionicons
                 name="play-circle-outline"
                 size={24}
-                color={isDark ? textColor + "40" : "#5d321140"}
+                color={theme.colors.textFaint}
                 style={{ opacity: 0.5 }}
               />
             )}
@@ -210,9 +199,7 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
         <View
           style={{
             height: 0.8,
-            backgroundColor: isDark
-              ? "rgba(242, 205, 180, 0.10)"
-              : "rgba(93, 50, 17, 0.15)",
+            backgroundColor: theme.colors.divider,
             marginHorizontal: spacing.md,
             marginLeft: spacing.md + 28,
           }}
@@ -236,9 +223,7 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
         <MaterialIcons
           name="search"
           size={18}
-          color={
-            isDark ? "rgba(255,255,255,0.4)" : "rgba(93,50,17,0.45)"
-          }
+          color={theme.colors.textFaint}
           style={styles.searchIcon}
         />
         <TextInput
@@ -247,17 +232,15 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
             { color: textColor },
           ]}
           placeholder="Search sermons..."
-          placeholderTextColor={
-            isDark ? "rgba(255,255,255,0.35)" : "rgba(93,50,17,0.45)"
-          }
+          placeholderTextColor={theme.colors.textFaint}
           value={searchQuery}
           onChangeText={setSearchQuery}
           onFocus={handleSearchFocus}
           onBlur={handleSearchBlur}
-          selectionColor={isDark ? textColor : "#5d3211"}
+          selectionColor={theme.colors.accent}
           spellCheck={false}
           autoCorrect={false}
-          keyboardAppearance={isDark ? "dark" : "light"}
+          keyboardAppearance={theme.dark ? "dark" : "light"}
         />
         {searchQuery.length > 0 && (
           <Pressable
@@ -268,16 +251,14 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
             <AntDesign
               name="close"
               size={14}
-              color={
-                isDark ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.4)"
-              }
+              color={theme.colors.textMuted}
             />
           </Pressable>
         )}
       </Animated.View>
 
       {/* Count label */}
-      <Text style={[styles.countLabel, { color: isDark ? textColor + "80" : "#5d3211" }]}>
+      <Text style={[styles.countLabel, { color: theme.colors.textMuted }]}>
         {filteredSermons.length} sermon{filteredSermons.length !== 1 ? "s" : ""}
       </Text>
     </View>
@@ -295,12 +276,12 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
       <Ionicons
         name="musical-notes-outline"
         size={responsiveFontSize(48)}
-        color={isDark ? textColor + "40" : "#5d321140"}
+        color={theme.colors.textFaint}
         style={{ marginBottom: spacing.md }}
       />
       <Text
         style={{
-          color: isDark ? textColor + "80" : "#5d3211",
+          color: theme.colors.textMuted,
           fontSize: responsiveFontSize(16),
           fontFamily: "Philosopher",
           marginBottom: spacing.xs,
@@ -310,7 +291,7 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
       </Text>
       <Text
         style={{
-          color: isDark ? textColor + "60" : "#5d321190",
+          color: theme.colors.textFaint,
           fontSize: responsiveFontSize(13),
           fontFamily: "Philosopher",
           textAlign: "center",
@@ -347,7 +328,7 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
             <Text style={[styles.headerTitle, { color: textColor }]}>
               Audio Sermons
             </Text>
-            <Text style={[styles.headerSubtitle, { color: isDark ? textColor + "80" : "#5d3211" }]}>
+            <Text style={[styles.headerSubtitle, { color: theme.colors.textMuted }]}>
               Choose a message to play
             </Text>
           </View>
@@ -359,7 +340,7 @@ const AudioPlaylist = ({ visible, onClose, currentSermon, onSermonSelect }: Audi
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={accentColor} />
-            <Text style={[styles.loadingText, { color: isDark ? textColor + "80" : "#5d3211" }]}>
+            <Text style={[styles.loadingText, { color: theme.colors.textMuted }]}>
               Loading sermons...
             </Text>
           </View>
@@ -488,6 +469,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
+    filter: [{ grayscale: 1 }],
   },
 
   // Loading

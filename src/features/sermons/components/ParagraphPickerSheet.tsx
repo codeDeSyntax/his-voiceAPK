@@ -34,7 +34,7 @@ import {
 } from "react-native";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { useAppContext } from "../../../providers/SermonProvider";
-import type { HighlightColor, ParagraphPickerCircleProps, ParagraphPickerMode, ParagraphPickerSheetProps } from "../types";
+import type { HighlightColor, ParagraphPickerCircleProps, ParagraphPickerSheetProps } from "../types";
 
 const CIRCLE = 52;
 const CIRCLE_GAP = 8;
@@ -75,15 +75,15 @@ const CircleItem = memo(
 
     const bgColor = isSelected
       ? isDark
-        ? "rgba(240,179,139,0.2)"
-        : "rgba(122,59,16,0.12)"
+        ? "rgba(255,255,255,0.16)"
+        : "rgba(17,17,17,0.12)"
       : isCurrent
         ? isDark
-          ? "rgba(240,179,139,0.1)"
-          : "rgba(122,59,16,0.07)"
+          ? "rgba(255,255,255,0.09)"
+          : "rgba(17,17,17,0.07)"
         : isDark
-          ? "rgba(242,205,180,0.05)"
-          : "rgba(93,50,17,0.04)";
+          ? "rgba(255,255,255,0.05)"
+          : "rgba(17,17,17,0.04)";
 
     const numColor =
       isSelected || isCurrent || bookmarked || hlHex ? accent : subtle;
@@ -147,18 +147,16 @@ const ParagraphPickerSheet = ({
   const flatListRef = useRef<FlatList<number> | null>(null);
 
   const isDark = theme?.dark || false;
-  const accent = isDark ? "#f0b38b" : "#7a3b10";
-  const subtle = isDark ? "rgba(242,205,180,0.35)" : "rgba(93,50,17,0.35)";
-  const cardBg = isDark ? "#1b1310" : "#fdfaf7";
-  const divColor = isDark ? "rgba(242,205,180,0.10)" : "rgba(93,50,17,0.08)";
+  const accent = theme.colors.accent;
+  const subtle = theme.colors.textFaint;
+  const cardBg = theme.colors.surfaceElevated;
+  const divColor = theme.colors.divider;
 
-  // Reset on open
-  useEffect(() => {
-    if (visible) {
-      setSelectedIndex(null);
-      setShowColors(false);
-    }
-  }, [visible, setSelectedIndex]);
+  const handleClose = useCallback(() => {
+    setSelectedIndex(null);
+    setShowColors(false);
+    onClose();
+  }, [onClose, setSelectedIndex]);
 
   // â”€â”€ Pre-compute lookup structures â€” O(n) once, not O(n) per circle render â”€â”€
   const bookmarkedSet = useMemo(() => {
@@ -316,17 +314,17 @@ const ParagraphPickerSheet = ({
       animationType="slide"
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
       <View style={s.overlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={handleClose} />
 
         <View
           style={[
             s.sheet,
             {
               backgroundColor: cardBg,
-              shadowColor: isDark ? "#000" : "#5d3211",
+              shadowColor: theme.colors.shadow,
             },
           ]}
         >
@@ -335,9 +333,7 @@ const ParagraphPickerSheet = ({
             style={[
               s.dragHandle,
               {
-                backgroundColor: isDark
-                  ? "rgba(230,195,184,0.22)"
-                  : "rgba(93,50,17,0.18)",
+                backgroundColor: theme.colors.border,
               },
             ]}
           />
@@ -352,14 +348,14 @@ const ParagraphPickerSheet = ({
               {items.length}
             </Text>
             <TouchableOpacity
-              onPress={onClose}
+              onPress={handleClose}
               activeOpacity={0.7}
               style={s.closeBtn}
             >
               <Feather
                 name="x"
                 size={16}
-                color={isDark ? "rgba(230,195,184,0.7)" : "rgba(93,50,17,0.6)"}
+                color={theme.colors.textMuted}
               />
             </TouchableOpacity>
           </View>

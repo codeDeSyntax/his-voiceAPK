@@ -47,19 +47,13 @@ const RecentsScreen = () => {
             paddingHorizontal: spacing.sm,
             marginHorizontal: spacing.sm,
             backgroundColor: pressed
-              ? theme.dark
-                ? "rgba(242, 205, 180, 0.12)"
-                : "rgba(93, 50, 17, 0.10)"
+              ? theme.colors.surfaceStrong
               : index % 2 === 0
-                ? theme.dark
-                  ? "rgba(242, 205, 180, 0.02)"
-                  : "rgba(93, 50, 17, 0.02)"
+                ? theme.colors.surface
                 : "transparent",
           })}
           android_ripple={{
-            color: theme.dark
-              ? "rgba(242, 205, 180, 0.08)"
-              : "rgba(93, 50, 17, 0.08)",
+            color: theme.colors.ripple,
           }}
           onPress={() => handleSermonClick(item)}
         >
@@ -68,13 +62,13 @@ const RecentsScreen = () => {
               <FontAwesome5
                 name="microphone"
                 size={responsiveFontSize(22)}
-                color={theme.dark ? "#ffffff80" : "#5d3211"}
+                color={theme.colors.textMuted}
               />
             ) : (
               <Ionicons
                 name="document-text"
                 size={responsiveFontSize(22)}
-                color={theme.dark ? "#906443" : "#5d3211"}
+                color={theme.colors.accent}
               />
             )}
           </GlassButton>
@@ -93,9 +87,7 @@ const RecentsScreen = () => {
             <Text
               style={{
                 fontSize: responsiveFontSize(13),
-                color: theme.dark
-                  ? theme.colors.text + "70"
-                  : "#5d321180",
+                color: theme.colors.textMuted,
                 fontFamily: "Merriweather",
               }}
             >
@@ -106,9 +98,7 @@ const RecentsScreen = () => {
         <View
           style={{
             height: 0.8,
-            backgroundColor: theme.dark
-              ? "rgba(242, 205, 180, 0.10)"
-              : "rgba(93, 50, 17, 0.15)",
+            backgroundColor: theme.colors.divider,
             marginHorizontal: spacing.md,
             marginLeft: spacing.md + 28,
           }}
@@ -168,15 +158,11 @@ const RecentsScreen = () => {
           <Ionicons
             name="time-outline"
             size={responsiveFontSize(50)}
-            color={
-              theme.dark
-                ? "rgba(242, 205, 180, 0.3)"
-                : "rgba(93, 50, 17, 0.3)"
-            }
+            color={theme.colors.textFaint}
           />
           <Text
             style={{
-              color: theme.dark ? theme.colors.text + "80" : "#5d3211",
+              color: theme.colors.textMuted,
               fontSize: responsiveFontSize(16),
               fontFamily: "ZillaSlabsm",
               marginTop: spacing.md,
@@ -187,7 +173,7 @@ const RecentsScreen = () => {
           
           <Text
             style={{
-              color: theme.dark ? theme.colors.text + "60" : "#5d321190",
+              color: theme.colors.textFaint,
               fontSize: responsiveFontSize(13),
               fontFamily: "serif",
               textAlign: "center",

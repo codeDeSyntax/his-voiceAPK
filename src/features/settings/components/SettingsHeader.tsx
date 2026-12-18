@@ -10,7 +10,7 @@ const SettingsHeader = ({ theme, accentColor, compact = false }: SettingsHeaderP
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const mutedText = theme.colors.text + "72";
+  const mutedText = theme.colors.textMuted;
   const accent = theme.dark ? theme.colors.hlight : accentColor;
 
   const getIconButtonStyle = (): ViewStyle => ({
@@ -19,9 +19,7 @@ const SettingsHeader = ({ theme, accentColor, compact = false }: SettingsHeaderP
     borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: theme.dark
-      ? "rgba(255, 255, 255, 0.07)"
-      : "rgba(93, 50, 17, 0.07)",
+    backgroundColor: theme.colors.surface,
   });
 
   return (

@@ -45,10 +45,10 @@ const DisplaySettingItem = ({
   theme,
 }: SettingsRowProps) => {
   const [pressed, setPressed] = useState(false);
-  const rowDivider = theme.dark ? "rgba(242, 205, 180, 0.09)" : "rgba(93, 50, 17, 0.08)";
-  const rowPressedBg = theme.dark ? "rgba(255, 255, 255, 0.04)" : "rgba(93, 50, 17, 0.04)";
-  const iconBg = theme.dark ? "rgba(242, 205, 180, 0.10)" : "rgba(93, 50, 17, 0.08)";
-  const accent = theme.dark ? "#fcceab" : "#5d3211";
+  const rowDivider = theme.colors.divider;
+  const rowPressedBg = theme.colors.surface;
+  const iconBg = theme.colors.surfaceStrong;
+  const accent = theme.colors.accent;
   const RowComponent = onPress ? TouchableOpacity : View;
 
   return (
@@ -109,10 +109,10 @@ const FontFamilySheet = ({ visible, onClose, fontFamily, setFontFamily, FONT_OPT
   if (!modalVisible) return null;
 
   const dark = theme.dark;
-  const sheetBg = dark ? "#1a1310" : "#fefcf9";
-  const handle = dark ? "rgba(242,205,180,0.20)" : "rgba(93,50,17,0.18)";
-  const divider = dark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)";
-  const accent = dark ? "#f2cdb4" : "#5d3211";
+  const sheetBg = theme.colors.surfaceElevated;
+  const handle = theme.colors.border;
+  const divider = theme.colors.divider;
+  const accent = theme.colors.accent;
   const SHEET_HEIGHT = Math.min(SCREEN_HEIGHT * 0.52, 420);
 
   return (
@@ -122,7 +122,7 @@ const FontFamilySheet = ({ visible, onClose, fontFamily, setFontFamily, FONT_OPT
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundColor: dark ? "rgba(8,5,3,0.62)" : "rgba(0,0,0,0.32)",
+            backgroundColor: theme.colors.backdrop,
             opacity: slideAnim,
           },
         ]}
@@ -191,10 +191,10 @@ const FontFamilySheet = ({ visible, onClose, fontFamily, setFontFamily, FONT_OPT
               opacity: pressed ? 0.5 : 1,
               width: 28, height: 28, borderRadius: 14,
               alignItems: "center", justifyContent: "center",
-              backgroundColor: dark ? "rgba(242,205,180,0.09)" : "rgba(93,50,17,0.07)",
+              backgroundColor: theme.colors.surface,
             })}
           >
-            <Ionicons name="close" size={15} color={dark ? "rgba(242,205,180,0.70)" : "rgba(93,50,17,0.65)"} />
+            <Ionicons name="close" size={15} color={theme.colors.textMuted} />
           </Pressable>
         </View>
 
@@ -212,7 +212,7 @@ const FontFamilySheet = ({ visible, onClose, fontFamily, setFontFamily, FONT_OPT
                   setFontFamily(font.value);
                   onClose();
                 }}
-                android_ripple={{ color: dark ? "rgba(242,205,180,0.08)" : "rgba(93,50,17,0.06)" }}
+                android_ripple={{ color: theme.colors.ripple }}
                 style={({ pressed }) => ({
                   flexDirection: "row",
                   alignItems: "center",
@@ -221,8 +221,8 @@ const FontFamilySheet = ({ visible, onClose, fontFamily, setFontFamily, FONT_OPT
                   marginHorizontal: 8,
                   borderRadius: 10,
                   backgroundColor: isSelected
-                    ? dark ? "rgba(242,205,180,0.08)" : "rgba(93,50,17,0.06)"
-                    : pressed ? (dark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)") : "transparent",
+                    ? theme.colors.surfaceStrong
+                    : pressed ? theme.colors.surface : "transparent",
                 })}
               >
                 <View style={{ flex: 1 }}>
@@ -240,7 +240,7 @@ const FontFamilySheet = ({ visible, onClose, fontFamily, setFontFamily, FONT_OPT
                     style={{
                       fontSize: 11,
                       fontFamily: font.value !== "System" ? font.value : undefined,
-                      color: dark ? "rgba(242,205,180,0.38)" : "rgba(93,50,17,0.42)",
+                      color: theme.colors.textFaint,
                       marginTop: 2,
                     }}
                     numberOfLines={1}
@@ -299,10 +299,10 @@ const TextPreviewModal = ({ visible, onClose, fontFamily, fontSize, getCurrentFo
   if (!modalVisible) return null;
 
   const dark = theme.dark;
-  const cardBg = dark ? "rgba(30,21,15,0.97)" : "rgba(252,246,237,0.98)";
-  const titleColor = dark ? "rgba(255,255,255,0.95)" : "rgba(15,10,5,0.92)";
-  const subtitleColor = dark ? "rgba(242,205,180,0.42)" : "rgba(93,50,17,0.40)";
-  const divider = dark ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.08)";
+  const cardBg = theme.colors.surfaceElevated;
+  const titleColor = theme.colors.ink;
+  const subtitleColor = theme.colors.textFaint;
+  const divider = theme.colors.divider;
   const CARD_WIDTH = Math.min(SCREEN_WIDTH * 0.84, 320);
 
   return (
@@ -310,7 +310,7 @@ const TextPreviewModal = ({ visible, onClose, fontFamily, fontSize, getCurrentFo
       {/* Backdrop */}
       <Animated.View
         style={[StyleSheet.absoluteFill, {
-          backgroundColor: dark ? "rgba(10,6,4,0.60)" : "rgba(0,0,0,0.35)",
+          backgroundColor: theme.colors.backdrop,
           opacity: backdropAnim,
         }]}
       >
@@ -358,10 +358,10 @@ const TextPreviewModal = ({ visible, onClose, fontFamily, fontSize, getCurrentFo
                 opacity: pressed ? 0.5 : 1,
                 width: 28, height: 28, borderRadius: 14,
                 alignItems: "center", justifyContent: "center",
-                backgroundColor: dark ? "rgba(242,205,180,0.09)" : "rgba(93,50,17,0.07)",
+                backgroundColor: theme.colors.surface,
               })}
             >
-              <Ionicons name="close" size={15} color={dark ? "rgba(242,205,180,0.70)" : "rgba(93,50,17,0.65)"} />
+              <Ionicons name="close" size={15} color={theme.colors.textMuted} />
             </Pressable>
           </View>
 
@@ -389,19 +389,17 @@ const TextPreviewModal = ({ visible, onClose, fontFamily, fontSize, getCurrentFo
             style={{
               paddingVertical: 10,
               paddingHorizontal: 12,
-              backgroundColor: dark
-                ? "rgba(242, 205, 180, 0.10)"
-                : "rgba(93, 50, 17, 0.08)",
+              backgroundColor: theme.colors.surface,
               borderRadius: 12,
               alignItems: "center",
               borderWidth: StyleSheet.hairlineWidth,
-              borderColor: dark ? "rgba(242,205,180,0.18)" : "rgba(93,50,17,0.14)",
+              borderColor: theme.colors.border,
             }}
           >
             <Text
               style={{
                 fontSize: 13,
-                color: dark ? "#f2cdb4" : "#5d3211",
+                color: theme.colors.accent,
                 fontFamily: "ZillaSlab-SemiBold",
                 letterSpacing: 0.2,
               }}
@@ -454,11 +452,11 @@ const FontSizeSheet = ({ visible, onClose, fontSize, selectFontSize, getFontSize
   if (!modalVisible) return null;
 
   const dark = theme.dark;
-  const cardBg = dark ? "rgba(30,21,15,0.97)" : "rgba(252,246,237,0.98)";
-  const titleColor = dark ? "rgba(255,255,255,0.95)" : "rgba(15,10,5,0.92)";
-  const subtitleColor = dark ? "rgba(242,205,180,0.42)" : "rgba(93,50,17,0.40)";
-  const divider = dark ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.08)";
-  const accent = dark ? "#f2cdb4" : "#5d3211";
+  const cardBg = theme.colors.surfaceElevated;
+  const titleColor = theme.colors.ink;
+  const subtitleColor = theme.colors.textFaint;
+  const divider = theme.colors.divider;
+  const accent = theme.colors.accent;
   const CARD_WIDTH = Math.min(SCREEN_WIDTH * 0.78, 300);
 
   return (
@@ -466,7 +464,7 @@ const FontSizeSheet = ({ visible, onClose, fontSize, selectFontSize, getFontSize
       {/* Backdrop */}
       <Animated.View
         style={[StyleSheet.absoluteFill, {
-          backgroundColor: dark ? "rgba(10,6,4,0.60)" : "rgba(0,0,0,0.35)",
+          backgroundColor: theme.colors.backdrop,
           opacity: backdropAnim,
         }]}
       >
@@ -530,7 +528,7 @@ const FontSizeSheet = ({ visible, onClose, fontSize, selectFontSize, getFontSize
                     pressed && { opacity: 0.55 },
                   ]}
                 >
-                  <Text style={{ fontFamily: "Merriweather", fontSize: 12.5, color: isSelected ? accent : (dark ? "rgba(242,205,180,0.95)" : "rgba(30,15,5,0.88)") }}>
+                  <Text style={{ fontFamily: "Merriweather", fontSize: 12.5, color: isSelected ? accent : theme.colors.text }}>
                     {option.value}px · {option.label}
                   </Text>
                   {isSelected && (
@@ -589,22 +587,12 @@ const DisplaySettings = ({
     return font ? font.name : "System Default";
   };
 
-  const accent = theme.dark ? "#fcceab" : "#5d3211";
-  const rowDivider = theme.dark
-    ? "rgba(242, 205, 180, 0.09)"
-    : "rgba(93, 50, 17, 0.08)";
-  const rowPressedBg = theme.dark
-    ? "rgba(255, 255, 255, 0.04)"
-    : "rgba(93, 50, 17, 0.04)";
-  const iconBg = theme.dark
-    ? "rgba(242, 205, 180, 0.10)"
-    : "rgba(93, 50, 17, 0.08)";
-  const softPanelBg = theme.dark
-    ? "rgba(255, 255, 255, 0.035)"
-    : "rgba(93, 50, 17, 0.035)";
-  const controlPanelBg = theme.dark
-    ? "rgba(242, 205, 180, 0.075)"
-    : "rgba(93, 50, 17, 0.075)";
+  const accent = theme.colors.accent;
+  const rowDivider = theme.colors.divider;
+  const rowPressedBg = theme.colors.surface;
+  const iconBg = theme.colors.surfaceStrong;
+  const softPanelBg = theme.colors.surface;
+  const controlPanelBg = theme.colors.surfaceStrong;
 
   
 
@@ -661,10 +649,10 @@ return (
             value={isDarkMode}
             onValueChange={toggleTheme}
             trackColor={{
-              false: theme.dark ? "#4a4038" : "#d8c9b3",
+              false: theme.dark ? "#3A3A40" : "#D4D4D8",
               true: accent,
             }}
-            thumbColor="#ffffff"
+            thumbColor={theme.colors.onAccent}
             testID="display-dark-mode-switch"
           />
         </View>
@@ -682,16 +670,14 @@ return (
             paddingHorizontal: 10,
             paddingVertical: 4,
             borderRadius: 20,
-            backgroundColor: theme.dark
-              ? "rgba(242,205,180,0.12)"
-              : "rgba(93,50,17,0.09)",
+            backgroundColor: theme.colors.surfaceStrong,
           }}
         >
           <Text
             style={{
               fontSize: 11,
               fontFamily: "ZillaSlab-SemiBold",
-              color: theme.dark ? "#f2cdb4" : "#5d3211",
+              color: theme.colors.accent,
               letterSpacing: 0.3,
             }}
           >
@@ -712,16 +698,14 @@ return (
             paddingHorizontal: 10,
             paddingVertical: 4,
             borderRadius: 20,
-            backgroundColor: theme.dark
-              ? "rgba(242,205,180,0.12)"
-              : "rgba(93,50,17,0.09)",
+            backgroundColor: theme.colors.surfaceStrong,
           }}
         >
           <Text
             style={{
               fontSize: 11,
               fontFamily: "ZillaSlab-SemiBold",
-              color: theme.dark ? "#f2cdb4" : "#5d3211",
+              color: theme.colors.accent,
               letterSpacing: 0.3,
             }}
           >

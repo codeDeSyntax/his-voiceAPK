@@ -213,17 +213,11 @@ const DraggableFloatingButton = React.memo(({ onPress }: FloatingButtonProps) =>
   }, [isDragging, handlePressAction]);
 
   // Theme-derived colors for sleek floating back button
-  const outerBg = dark
-    ? "rgba(38, 28, 22, 0.94)"
-    : "rgba(252, 246, 237, 0.96)";
-  const innerBg = dark
-    ? "rgba(55, 41, 32, 0.90)"
-    : "rgba(245, 233, 218, 0.92)";
-  const innerBorder = dark
-    ? "rgba(242, 205, 180, 0.24)"
-    : "rgba(93, 50, 17, 0.16)";
-  const iconColor = dark ? "#f2cdb4" : "#5d3211";
-  const shadowColor = dark ? "#000000" : "#5d3211";
+  const outerBg = theme.colors.surfaceElevated;
+  const innerBg = theme.colors.secondary;
+  const innerBorder = theme.colors.border;
+  const iconColor = theme.colors.accent;
+  const shadowColor = theme.colors.shadow;
 
   return (
     <Animated.View

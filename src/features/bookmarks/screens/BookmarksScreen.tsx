@@ -69,23 +69,13 @@ const BookmarksScreen = () => {
   );
 
   // ── Colors ──────────────────────────────────────────────────────────────
-  const cardBg = isDark
-    ? "rgba(38, 29, 23, 0.94)"
-    : "rgba(252, 246, 237, 0.98)";
-  const cardBorder = isDark
-    ? "rgba(242, 205, 180, 0.18)"
-    : "rgba(93, 50, 17, 0.12)";
-  const accentTagBg = isDark
-    ? "rgba(242, 205, 180, 0.14)"
-    : "rgba(93, 50, 17, 0.08)";
-  const accentTagText = isDark ? "#f2cdb4" : "#5d3211";
+  const cardBg = theme.colors.surfaceElevated;
+  const cardBorder = theme.colors.border;
+  const accentTagBg = theme.colors.surface;
+  const accentTagText = theme.colors.accent;
   const titleColor = theme.colors.text;
-  const snippetColor = isDark
-    ? "rgba(242, 205, 180, 0.78)"
-    : "rgba(93, 50, 17, 0.75)";
-  const faintText = isDark
-    ? "rgba(242, 205, 180, 0.45)"
-    : "rgba(93, 50, 17, 0.45)";
+  const snippetColor = theme.colors.textMuted;
+  const faintText = theme.colors.textFaint;
 
   // ── Card component ──────────────────────────────────────────────────────
   const renderCard = useCallback(
@@ -102,14 +92,14 @@ const BookmarksScreen = () => {
           onLongPress={() => handleDeleteBookmark(item)}
           delayLongPress={450}
           android_ripple={{
-            color: isDark ? "rgba(242,205,180,0.12)" : "rgba(93,50,17,0.08)",
+            color: theme.colors.ripple,
           }}
           style={({ pressed }) => [
             styles.card,
             {
               backgroundColor: cardBg,
               borderColor: cardBorder,
-              shadowColor: isDark ? "#000000" : "#5d3211",
+              shadowColor: theme.colors.shadow,
               shadowOpacity: pressed ? 0.22 : 0.1,
               shadowRadius: pressed ? 4 : 12,
               shadowOffset: { width: 0, height: pressed ? 2 : 5 },
@@ -245,27 +235,62 @@ const BookmarksScreen = () => {
       {/* Empty State vs Bookmark Grid */}
       {!bookmarks || bookmarks.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <View
-            style={[
-              styles.emptyIconCircle,
-              {
-                backgroundColor: isDark
-                  ? "rgba(242,205,180,0.08)"
-                  : "rgba(93,50,17,0.06)",
-                borderColor: cardBorder,
-              },
-            ]}
-          >
-            <Ionicons
-              name="bookmark-outline"
-              size={36}
-              color={isDark ? "#f2cdb4" : "#5d3211"}
+          <View style={styles.emptyIllustration}>
+            <View
+              style={[
+                styles.emptyOuterRing,
+                {
+                  borderColor: theme.colors.divider,
+                  backgroundColor: theme.colors.surface,
+                },
+              ]}
             />
+            <View
+              style={[
+                styles.emptyPageBack,
+                {
+                  backgroundColor: theme.colors.secondary,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            />
+            <View
+              style={[
+                styles.emptyPageFront,
+                {
+                  backgroundColor: theme.colors.surfaceElevated,
+                  borderColor: theme.colors.border,
+                  shadowColor: theme.colors.shadow,
+                },
+              ]}
+            >
+              <View style={[styles.emptyLineShort, { backgroundColor: theme.colors.surfaceStrong }]} />
+              <View style={[styles.emptyLineFull, { backgroundColor: theme.colors.divider }]} />
+              <View style={[styles.emptyLineMid, { backgroundColor: theme.colors.divider }]} />
+              <View style={[styles.emptyLineFull, { backgroundColor: theme.colors.divider }]} />
+              <View
+                style={[
+                  styles.emptyHighlightBar,
+                  { backgroundColor: theme.colors.highlightBg },
+                ]}
+              />
+            </View>
+            <View
+              style={[
+                styles.emptyRibbonBadge,
+                {
+                  backgroundColor: theme.colors.accent,
+                  shadowColor: theme.colors.shadow,
+                },
+              ]}
+            >
+              <Ionicons name="bookmark" size={20} color={theme.colors.onAccent} />
+            </View>
           </View>
           <Text
             style={[
               styles.emptyTitle,
-              { color: isDark ? theme.colors.text : "#5d3211" },
+              { color: theme.colors.text },
             ]}
           >
             No Bookmarks Saved
@@ -273,7 +298,7 @@ const BookmarksScreen = () => {
           <Text
             style={[
               styles.emptySubtitle,
-              { color: isDark ? "rgba(242,205,180,0.6)" : "rgba(93,50,17,0.6)" },
+              { color: theme.colors.textMuted },
             ]}
           >
             Tap or long-press any sermon paragraph while reading to save your favorite passages here.
@@ -423,14 +448,76 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
     marginTop: -40,
   },
-  emptyIconCircle: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    borderWidth: 1,
+  emptyIllustration: {
+    width: 152,
+    height: 152,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 16,
+    marginBottom: 20,
+  },
+  emptyOuterRing: {
+    position: "absolute",
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    borderWidth: 1,
+  },
+  emptyPageBack: {
+    position: "absolute",
+    width: 82,
+    height: 102,
+    borderRadius: 12,
+    borderWidth: 1,
+    transform: [{ rotate: "-8deg" }, { translateX: -10 }, { translateY: 4 }],
+  },
+  emptyPageFront: {
+    width: 86,
+    height: 106,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingTop: 18,
+    gap: 8,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 5,
+  },
+  emptyLineShort: {
+    width: "52%",
+    height: 6,
+    borderRadius: 3,
+    marginBottom: 4,
+  },
+  emptyLineFull: {
+    width: "100%",
+    height: 5,
+    borderRadius: 3,
+  },
+  emptyLineMid: {
+    width: "78%",
+    height: 5,
+    borderRadius: 3,
+  },
+  emptyHighlightBar: {
+    width: "88%",
+    height: 9,
+    borderRadius: 4,
+    marginTop: 2,
+  },
+  emptyRibbonBadge: {
+    position: "absolute",
+    top: 16,
+    right: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 6,
   },
   emptyTitle: {
     fontSize: responsiveFontSize(20),

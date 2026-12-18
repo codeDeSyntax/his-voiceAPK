@@ -18,9 +18,9 @@ const ListAppBar = React.memo(({ theme, onToggleTheme, totalCount, visibleCount,
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor>();
   const menuButtonRef = useRef<React.ComponentRef<typeof View>>(null);
   const [portraitVisible, setPortraitVisible] = useState(false);
-  const ink = theme.dark ? "#fae7da" : theme.colors.text;
-  const muted = theme.dark ? "#bba99b" : "#85684e";
-  const surface = theme.dark ? "rgba(242,205,180,0.08)" : "rgba(93,50,17,0.055)";
+  const ink = theme.colors.ink;
+  const muted = theme.colors.textMuted;
+  const surface = theme.colors.surface;
   const openMenu = useCallback(() => {
     if (!menuButtonRef.current) {
       setMenuVisible(true);
@@ -73,14 +73,14 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 12, paddingBottom: 6 },
   row: { flexDirection: "row", alignItems: "center", minHeight: 52 },
   portraitButton: { width: 44, height: 48, justifyContent: "center", alignItems: "center" },
-  portrait: { width: 34, height: 34, borderRadius: 12 },
+  portrait: { width: 34, height: 34, borderRadius: 12, filter: [{ grayscale: 1 }] },
   identity: { flex: 1, minWidth: 0, paddingLeft: 7 },
-  title: { fontFamily: "ZillaSlab-SemiBold", fontSize: 22, letterSpacing: -0.5 },
+  title: { fontFamily: "ZillaSlab", fontSize: 22, letterSpacing: -0.5,fontWeight: 500 },
   subtitle: { fontFamily: "ZillaSlab", fontSize: 12, marginTop: 1 },
   actions: { flexDirection: "row", marginLeft: 3 },
   action: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   backdrop: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.75)" },
-  expandedPortrait: { width: 240, height: 300, resizeMode: "contain", borderRadius: 16 },
+  expandedPortrait: { width: 240, height: 300, resizeMode: "contain", borderRadius: 16, filter: [{ grayscale: 1 }] },
   close: { position: "absolute", right: 16, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });
 export default ListAppBar;

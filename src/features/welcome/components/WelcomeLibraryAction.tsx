@@ -30,7 +30,7 @@ const WelcomeLibraryAction = ({
     : "Download sermons";
 
   return (
-    <View style={[styles.actionArea, { borderTopColor: colors.border }]}>
+    <View style={styles.actionArea}>
       {isDownloading ? (
         <>
           <View style={styles.progressHeader}>
@@ -115,6 +115,7 @@ const WelcomeLibraryAction = ({
               {
                 backgroundColor: colors.accent,
                 opacity: checking ? 0.45 : pressed ? 0.85 : 1,
+                transform: [{ scale: pressed ? 0.98 : 1 }],
               },
             ]}
           >
@@ -123,20 +124,20 @@ const WelcomeLibraryAction = ({
             ) : ready && !downloadError ? (
               <Ionicons
                 name="library-outline"
-                size={21}
+                size={19}
                 color={colors.onAccent}
               />
             ) : (
               <Feather
                 name={downloadError ? "rotate-ccw" : "download-cloud"}
-                size={21}
+                size={19}
                 color={colors.onAccent}
               />
             )}
             <Text style={[styles.buttonLabel, { color: colors.onAccent }]}>
               {checking ? "One moment…" : label}
             </Text>
-            <Feather name="arrow-right" size={19} color={colors.onAccent} />
+            <Feather name="arrow-right" size={17} color={colors.onAccent} />
           </Pressable>
 
           {/* If an update is available online and we have local sermons, offer the update non-intrusively */}

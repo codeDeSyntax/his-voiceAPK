@@ -31,11 +31,11 @@ const SettingItem = ({
   theme,
 }: SettingItemProps) => {
   const [pressed, setPressed] = useState(false);
-  const rowDivider = theme.dark ? "rgba(242, 205, 180, 0.09)" : "rgba(93, 50, 17, 0.08)";
-  const rowPressedBg = theme.dark ? "rgba(255, 255, 255, 0.04)" : "rgba(93, 50, 17, 0.04)";
-  const iconBg = theme.dark ? "rgba(242, 205, 180, 0.10)" : "rgba(93, 50, 17, 0.08)";
-  const disabledIconBg = theme.dark ? "rgba(255, 255, 255, 0.035)" : "rgba(0, 0, 0, 0.035)";
-  const accent = theme.dark ? "#fcceab" : "#5d3211";
+  const rowDivider = theme.colors.divider;
+  const rowPressedBg = theme.colors.surface;
+  const iconBg = theme.colors.surfaceStrong;
+  const disabledIconBg = theme.colors.surface;
+  const accent = theme.colors.accent;
 
   return (
     <TouchableOpacity
@@ -524,7 +524,7 @@ return (
           isCheckingUpdate ? (
             <ActivityIndicator
               size="small"
-              color={theme.dark ? "#d57a3e" : "#5d3211"}
+              color={theme.colors.accent}
             />
           ) : null
         }

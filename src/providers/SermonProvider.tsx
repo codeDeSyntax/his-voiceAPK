@@ -17,6 +17,7 @@ import {
 } from "../features/sermons/data/sermonDB";
 import { databaseExists } from "../features/sermons/data/downloadDatabase";
 import { ensureReadingFontLoaded } from "../shared/theme/fontLoader";
+import { getAppTheme, LIGHT_COLORS } from "../shared/theme/theme";
 import type { Bookmark } from "../features/bookmarks/types";
 import type { RecentSermon } from "../features/recents/types";
 import type { HighlightColor, Highlights, ReadingPositions, Sermon } from "../features/sermons/types";
@@ -36,10 +37,10 @@ const STORAGE_KEYS = {
 
 const INITIAL_SETTINGS: ReaderSettings = {
   darkMode: false,
-  backgroundColor: "#faeed1",
+  backgroundColor: LIGHT_COLORS.background,
   fontSize: 22,
   fontFamily: "Lora",
-  textColor: "#5d3211", // Deep brown for light mode on beige background
+  textColor: LIGHT_COLORS.text,
 };
 
 // Create context with a more descriptive default value
@@ -77,17 +78,7 @@ export const SermonProvider = ({ children }: SermonProviderProps) => {
 
   // Theme derived from settings.darkMode — updates whenever dark mode changes
   const theme = useMemo(
-    () => ({
-      dark: settings.darkMode,
-      colors: {
-        primary: settings.darkMode ? "#2c2420" : "#faeed1",
-        background: settings.darkMode ? "#221b17" : "#faeed1",
-        secondary: settings.darkMode ? "#1a1410" : "#f5e6d3",
-        text: settings.darkMode ? "#ffffff" : "#5d3211",
-        hlight: "#d57a3e",
-        blueText: "",
-      },
-    }),
+    () => getAppTheme(settings.darkMode),
     [settings.darkMode],
   );
 

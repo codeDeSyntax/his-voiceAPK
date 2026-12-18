@@ -2,28 +2,26 @@ import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   ActivityIndicator,
-  Dimensions,
   Animated,
   Easing,
 } from "react-native";
 import Slider from "@react-native-community/slider";
 import * as Audio from "expo-audio";
 import { setAudioModeAsync } from "expo-audio";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppContext } from "../../../providers/SermonProvider";
 import { responsiveFontSize } from "../../../shared/utils/responsiveUtils";
 import { Asset } from "expo-asset";
 import type { AudioPlayerProps } from "../types";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-
-const ICON_SIZE_LG = responsiveFontSize(28);
-const ICON_SIZE_MD = responsiveFontSize(22);
-const ICON_SIZE_SM = responsiveFontSize(18);
-const PLAY_BTN_SIZE = 68;
+const PLAYBACK_RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
+const PLAY_BTN_SIZE = 72;
+const SKIP_SECONDS = 15;
 
 const normalizeAudioUrl = (url: string): string => {
   if (!url) return "";
@@ -51,24 +49,29 @@ const formatTime = (seconds: number): string => {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 };
 
-const AudioPlayer = ({ audioUrl, sermonTitle }: AudioPlayerProps) => {
+const AudioPlayer = ({
+  audioUrl,
+  sermonTitle,
+  sermonDate,
+  sermonLocation,
+}: AudioPlayerProps) => {
   const { theme } = useAppContext();
+  const insets = useSafeAreaInsets();
   const playableAudioUrl = audioUrl ? normalizeAudioUrl(audioUrl) : "";
   const [error, setError] = useState<string | null>(null);
   const [looping, setLooping] = useState(false);
-  const [shuffling, setShuffling] = useState(false);
+  const [rateIndex, setRateIndex] = useState(0);
+  const [isScrubbing, setIsScrubbing] = useState(false);
+  const [scrubPosition, setScrubPosition] = useState(0);
 
-  // Theme colors
-  const isDark = theme.dark;
-  const bgColor = isDark ? "#221b17" : "#faeed1";
-  const textColor = isDark ? "#f2cdb4" : "#5d3211";
-  const mutedTextColor = isDark
-    ? "rgba(242,205,180,0.5)"
-    : "rgba(93,50,17,0.5)";
-  const accentColor = "#d57a3e";
-  const buttonBg = "rgba(255,255,255,0.92)";
-  const buttonIcon = isDark ? "#2c2420" : "#5d3211";
-  const sliderBg = isDark ? "rgba(213,122,62,0.2)" : "rgba(93,50,17,0.15)";
+  const bgColor = theme.colors.background;
+  const inkColor = theme.colors.ink;
+  const mutedTextColor = theme.colors.textMuted;
+  const faintTextColor = theme.colors.textFaint;
+  const accentColor = theme.colors.accent;
+  const onAccentColor = theme.colors.onAccent;
+  const sliderTrackBg = theme.colors.surfaceStrong;
+  const playbackRate = PLAYBACK_RATES[rateIndex];
 
   useEffect(() => {
     setAudioModeAsync({
@@ -85,43 +88,41 @@ const AudioPlayer = ({ audioUrl, sermonTitle }: AudioPlayerProps) => {
   const status = Audio.useAudioPlayerStatus(player);
   const displayedError = status.error ? "Failed to load audio stream" : error;
 
-  // Ambient pulse and vinyl rotation animations for sleek audio player experience
+  // Ambient pulse and vinyl rotation animations
   const pulseAnim = useState(() => new Animated.Value(1))[0];
   const rotateAnim = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     if (status.playing) {
-      const pulseLoop = Animated.loop(
+      const pulse = Animated.loop(
         Animated.sequence([
           Animated.timing(pulseAnim, {
-            toValue: 1.06,
-            duration: 1400,
-            easing: Easing.inOut(Easing.ease),
+            toValue: 1.03,
+            duration: 1800,
+            easing: Easing.inOut(Easing.sin),
             useNativeDriver: true,
           }),
           Animated.timing(pulseAnim, {
             toValue: 1,
-            duration: 1400,
-            easing: Easing.inOut(Easing.ease),
+            duration: 1800,
+            easing: Easing.inOut(Easing.sin),
             useNativeDriver: true,
           }),
         ]),
       );
-      pulseLoop.start();
-
-      const rotateLoop = Animated.loop(
+      const rotate = Animated.loop(
         Animated.timing(rotateAnim, {
           toValue: 1,
-          duration: 30000,
+          duration: 16000,
           easing: Easing.linear,
           useNativeDriver: true,
         }),
       );
-      rotateLoop.start();
-
+      pulse.start();
+      rotate.start();
       return () => {
-        pulseLoop.stop();
-        rotateLoop.stop();
+        pulse.stop();
+        rotate.stop();
       };
     } else {
       pulseAnim.setValue(1);
@@ -165,7 +166,7 @@ const AudioPlayer = ({ audioUrl, sermonTitle }: AudioPlayerProps) => {
   if (!theme?.colors) return <Text>Theme not available</Text>;
   if (!player) {
     return (
-      <View style={[styles.container, { backgroundColor: bgColor }]}>
+      <View style={[styles.loadingFallback, { backgroundColor: bgColor }]}>
         <ActivityIndicator size="large" color={accentColor} />
       </View>
     );
@@ -186,7 +187,17 @@ const AudioPlayer = ({ audioUrl, sermonTitle }: AudioPlayerProps) => {
     }
   };
 
-  const handleSliderChange = (value: number) => {
+  const handleScrubStart = () => {
+    setIsScrubbing(true);
+    setScrubPosition(status.currentTime);
+  };
+
+  const handleScrubChange = (value: number) => {
+    setScrubPosition(value);
+  };
+
+  const handleScrubComplete = (value: number) => {
+    setIsScrubbing(false);
     try {
       player.seekTo(value);
     } catch (err) {
@@ -196,7 +207,7 @@ const AudioPlayer = ({ audioUrl, sermonTitle }: AudioPlayerProps) => {
 
   const handleSkipBackward = () => {
     try {
-      player.seekTo(Math.max(0, status.currentTime - 10));
+      player.seekTo(Math.max(0, status.currentTime - SKIP_SECONDS));
     } catch (err) {
       console.error("Error skipping:", err);
     }
@@ -204,7 +215,7 @@ const AudioPlayer = ({ audioUrl, sermonTitle }: AudioPlayerProps) => {
 
   const handleSkipForward = () => {
     try {
-      player.seekTo(Math.min(status.duration, status.currentTime + 10));
+      player.seekTo(Math.min(status.duration, status.currentTime + SKIP_SECONDS));
     } catch (err) {
       console.error("Error skipping:", err);
     }
@@ -220,103 +231,55 @@ const AudioPlayer = ({ audioUrl, sermonTitle }: AudioPlayerProps) => {
     } catch {}
   };
 
-  const toggleShuffle = () => setShuffling((s) => !s);
+  const cyclePlaybackRate = () => {
+    const nextIndex = (rateIndex + 1) % PLAYBACK_RATES.length;
+    setRateIndex(nextIndex);
+    try {
+      player.setPlaybackRate(PLAYBACK_RATES[nextIndex]);
+    } catch {}
+  };
+
+  const displayTime = isScrubbing ? scrubPosition : status.currentTime;
+  const duration = status.duration || 0;
+  const progressPercent = duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0;
 
   return (
-    <View style={[styles.container, { backgroundColor: bgColor }]}>
-      {/* ── Decorative background pattern ──────────────────────────────── */}
-      <View style={styles.bgPattern} pointerEvents="none">
-        {/* Top wave */}
-        <View
-          style={[
-            styles.wave,
-            {
-              backgroundColor: isDark
-                ? "rgba(213,122,62,0.06)"
-                : "rgba(93,50,17,0.04)",
-              top: 20,
-              right: 0,
-              left: -SCREEN_WIDTH * 0.1,
-              width: SCREEN_WIDTH * 1.2,
-              height: SCREEN_WIDTH * 1.2,
-              borderRadius: (SCREEN_WIDTH * 1.2) / 2,
-            },
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: bgColor,
+          paddingBottom: Math.max(insets.bottom + 24, 32),
+        },
+      ]}
+    >
+      {/* Hero Acoustic Art Pattern */}
+      <View style={styles.artworkStage}>
+        <LinearGradient
+          colors={[
+            theme.colors.surface,
+            "transparent",
           ]}
+          start={{ x: 0.5, y: 0.15 }}
+          end={{ x: 0.5, y: 0.9 }}
+          style={styles.stageGlow}
         />
-        {/* Bottom wave */}
-        <View
-          style={[
-            styles.wave,
-            {
-              backgroundColor: isDark
-                ? "rgba(213,122,62,0.04)"
-                : "rgba(93,50,17,0.03)",
-              bottom: -50,
-              left: -60,
-              width: SCREEN_WIDTH * 1.4,
-              height: SCREEN_WIDTH * 1.4,
-              borderRadius: (SCREEN_WIDTH * 1.4) / 2,
-            },
-          ]}
-        />
-        {/* Center subtle glow */}
-        <View
-          style={[
-            styles.wave,
-            {
-              backgroundColor: isDark
-                ? "rgba(213,122,62,0.03)"
-                : "rgba(93,50,17,0.02)",
-              top: "60%",
-              left: "50%",
-              marginLeft: -(SCREEN_WIDTH * 0.8) / 2,
-              marginTop: -(SCREEN_WIDTH * 0.8) / 2,
-              width: SCREEN_WIDTH * 0.8,
-              height: SCREEN_WIDTH * 0.8,
-              borderRadius: (SCREEN_WIDTH * 0.8) / 2,
-            },
-          ]}
-        />
-      </View>
 
-      {/* ── Main content ─────────────────────────────────────────────── */}
-      <View style={styles.mainContent}>
-        {/* Animated Vinyl Artwork Disc */}
         <Animated.View
-          style={{
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: 20,
-            transform: [{ scale: pulseAnim }],
-          }}
+          style={[
+            styles.ambientRing,
+            {
+              borderColor: theme.colors.divider,
+              backgroundColor: theme.colors.surface,
+              transform: [{ scale: pulseAnim }],
+            },
+          ]}
         >
-          <View
-            style={{
-              width: 140,
-              height: 140,
-              borderRadius: 70,
-              backgroundColor: isDark
-                ? "rgba(242, 205, 180, 0.08)"
-                : "rgba(93, 50, 17, 0.06)",
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: 1.5,
-              borderColor: isDark
-                ? "rgba(242, 205, 180, 0.22)"
-                : "rgba(93, 50, 17, 0.16)",
-              shadowColor: isDark ? "#000000" : "#5d3211",
-              shadowOffset: { width: 0, height: 8 },
-              shadowOpacity: 0.25,
-              shadowRadius: 16,
-              elevation: 8,
-            }}
-          >
-            <Animated.Image
-              source={require("../../../../assets/roundedLam.png")}
-              style={{
-                width: 124,
-                height: 124,
-                borderRadius: 62,
+          <Animated.View
+            style={[
+              styles.orbitalRing,
+              {
+                borderColor: theme.colors.border,
                 transform: [
                   {
                     rotate: rotateAnim.interpolate({
@@ -325,242 +288,391 @@ const AudioPlayer = ({ audioUrl, sermonTitle }: AudioPlayerProps) => {
                     }),
                   },
                 ],
-              }}
-            />
-          </View>
-        </Animated.View>
-
-        {/* Sermon title & artist label */}
-        <View style={styles.titleArea}>
-          <Text
-            style={[styles.sermonTitle, { color: textColor }]}
-            numberOfLines={2}
+              },
+            ]}
           >
-            {sermonTitle}
-          </Text>
-          <Text style={[styles.artistLabel, { color: mutedTextColor }]}>
-            Robert Lambert Lee
-          </Text>
-        </View>
+            <View
+              style={[
+                styles.orbitalNode,
+                { backgroundColor: accentColor },
+              ]}
+            />
+          </Animated.View>
 
-        {/* Timer */}
-        <Text style={[styles.timerText, { color: accentColor }]}>
-          {formatTime(status.currentTime)}
-        </Text>
-        {!status.isLoaded && !displayedError && (
-          <Text style={[styles.loadingHint, { color: mutedTextColor }]}>
-            Loading audio stream…
-          </Text>
-        )}
-        {status.isLoaded && status.isBuffering && (
-          <Text style={[styles.loadingHint, { color: mutedTextColor }]}>
-            Buffering…
-          </Text>
-        )}
-        {displayedError && (
-          <Text style={[styles.errorText, { color: "#ff6b6b" }]}>{displayedError}</Text>
-        )}
-
-        {/* Progress bar */}
-        <View style={styles.sliderSection}>
-          <View style={styles.sliderRow}>
-            <View style={styles.sliderTrackWrap}>
-              <View
-                style={[styles.sliderTrackBg, { backgroundColor: sliderBg }]}
-              />
-              <View
-                style={[
-                  styles.sliderTrackFill,
-                  {
-                    backgroundColor: textColor,
-                    width: `${Math.min(100, (status.currentTime / (status.duration || 1)) * 100)}%`,
-                  },
-                ]}
-              />
-              <Slider
-                style={styles.sliderOverlay}
-                minimumValue={0}
-                maximumValue={status.duration || 1}
-                value={Math.max(
-                  0,
-                  Math.min(status.currentTime, status.duration || 1),
-                )}
-                onValueChange={handleSliderChange}
-                minimumTrackTintColor="transparent"
-                maximumTrackTintColor="transparent"
-                thumbTintColor={textColor}
-                disabled={!status.isLoaded}
-                step={1}
-              />
+          <View
+            style={[
+              styles.discFrame,
+              {
+                backgroundColor: theme.colors.surfaceElevated,
+                borderColor: theme.colors.border,
+                shadowColor: theme.colors.shadow,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.innerGroove,
+                { borderColor: theme.colors.divider },
+              ]}
+            />
+            <View style={styles.waveBars}>
+              {[18, 34, 50, 38, 22].map((barH, idx) => (
+                <View
+                  key={idx}
+                  style={[
+                    styles.waveBar,
+                    {
+                      height: barH,
+                      backgroundColor:
+                        idx === 2 ? accentColor : theme.colors.textMuted,
+                      opacity: status.playing ? 0.9 : 0.45,
+                    },
+                  ]}
+                />
+              ))}
             </View>
           </View>
-          <View style={styles.timeRow}>
-            <Text style={[styles.timeText, { color: mutedTextColor }]}>
-              {formatTime(status.currentTime)}
-            </Text>
-            <Text style={[styles.timeText, { color: mutedTextColor }]}>
-              {formatTime(status.duration)}
-            </Text>
-          </View>
-        </View>
+        </Animated.View>
+      </View>
 
-        {/* Play / Pause — white circle */}
-        <TouchableOpacity
-          style={[
-            styles.playBtn,
-            {
-              backgroundColor: buttonBg,
-              shadowColor: buttonIcon,
-            },
-          ]}
-          onPress={togglePlayPause}
-          disabled={!status.isLoaded && !displayedError}
-          activeOpacity={0.8}
+      {/* Title, metadata & status */}
+      <View style={styles.infoBlock}>
+        <Text
+          style={[styles.sermonTitle, { color: inkColor }]}
+          numberOfLines={3}
         >
-          {/* Glass sheen */}
+          {sermonTitle}
+        </Text>
+
+        {(sermonDate || sermonLocation) && (
+          <View style={styles.metaRow}>
+            {sermonDate ? (
+              <View
+                style={[
+                  styles.metaPill,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+              >
+                <Text style={[styles.metaPillText, { color: mutedTextColor }]}>
+                  {sermonDate}
+                </Text>
+              </View>
+            ) : null}
+            {sermonLocation ? (
+              <Text
+                style={[styles.locationText, { color: faintTextColor }]}
+                numberOfLines={1}
+              >
+                {sermonLocation}
+              </Text>
+            ) : null}
+          </View>
+        )}
+
+        {!status.isLoaded && !displayedError ? (
+          <Text style={[styles.statusHint, { color: mutedTextColor }]}>
+            Loading audio stream…
+          </Text>
+        ) : status.isLoaded && status.isBuffering ? (
+          <Text style={[styles.statusHint, { color: mutedTextColor }]}>
+            Buffering…
+          </Text>
+        ) : displayedError ? (
+          <Text style={[styles.statusHint, { color: theme.colors.error }]}>
+            {displayedError}
+          </Text>
+        ) : null}
+      </View>
+
+      {/* Scrubber & time */}
+      <View style={styles.sliderSection}>
+        <View style={styles.sliderTrackWrap}>
           <View
-            pointerEvents="none"
+            style={[styles.sliderTrackBg, { backgroundColor: sliderTrackBg }]}
+          />
+          <View
             style={[
-              styles.playBtnSheen,
-              { backgroundColor: "rgba(255,255,255,0.5)" },
+              styles.sliderTrackFill,
+              {
+                backgroundColor: accentColor,
+                width: `${progressPercent}%`,
+              },
             ]}
           />
+          <Slider
+            style={styles.sliderOverlay}
+            minimumValue={0}
+            maximumValue={duration || 1}
+            value={Math.max(0, Math.min(displayTime, duration || 1))}
+            onSlidingStart={handleScrubStart}
+            onValueChange={handleScrubChange}
+            onSlidingComplete={handleScrubComplete}
+            minimumTrackTintColor="transparent"
+            maximumTrackTintColor="transparent"
+            thumbTintColor={accentColor}
+            disabled={!status.isLoaded}
+            step={1}
+          />
+        </View>
+        <View style={styles.timeRow}>
+          <Text style={[styles.timeText, { color: mutedTextColor }]}>
+            {formatTime(displayTime)}
+          </Text>
+          <Text style={[styles.timeText, { color: faintTextColor }]}>
+            {duration > 0 ? formatTime(duration) : "--:--"}
+          </Text>
+        </View>
+      </View>
+
+      {/* Transport controls */}
+      <View style={styles.transportRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={looping ? "Disable repeat" : "Enable repeat"}
+          onPress={toggleLoop}
+          style={({ pressed }) => [
+            styles.utilityBtn,
+            {
+              backgroundColor: looping
+                ? theme.colors.surfaceStrong
+                : pressed
+                  ? theme.colors.surface
+                  : "transparent",
+            },
+          ]}
+        >
+          <Ionicons
+            name="repeat"
+            size={20}
+            color={looping ? inkColor : faintTextColor}
+          />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Rewind ${SKIP_SECONDS} seconds`}
+          onPress={handleSkipBackward}
+          disabled={!status.isLoaded}
+          style={({ pressed }) => [
+            styles.skipBtn,
+            { opacity: !status.isLoaded ? 0.35 : pressed ? 0.55 : 1 },
+          ]}
+        >
+          <MaterialCommunityIcons
+            name="rewind-15"
+            size={28}
+            color={inkColor}
+          />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            displayedError
+              ? "Retry audio"
+              : status.playing
+                ? "Pause"
+                : "Play"
+          }
+          onPress={togglePlayPause}
+          disabled={!status.isLoaded && !displayedError}
+          style={({ pressed }) => [
+            styles.playBtn,
+            {
+              backgroundColor: accentColor,
+              shadowColor: theme.colors.shadow,
+              transform: [{ scale: pressed ? 0.94 : 1 }],
+              opacity: !status.isLoaded && !displayedError ? 0.7 : 1,
+            },
+          ]}
+        >
           {displayedError ? (
-            <Ionicons name="refresh" size={ICON_SIZE_MD} color={buttonIcon} />
+            <Ionicons name="refresh" size={28} color={onAccentColor} />
           ) : !status.isLoaded || (status.isBuffering && !status.playing) ? (
-            <ActivityIndicator size="small" color={buttonIcon} />
+            <ActivityIndicator size="small" color={onAccentColor} />
           ) : (
             <Ionicons
               name={status.playing ? "pause" : "play"}
-              size={ICON_SIZE_LG}
-              color={buttonIcon}
+              size={30}
+              color={onAccentColor}
               style={!status.playing && { marginLeft: 3 }}
             />
           )}
-        </TouchableOpacity>
+        </Pressable>
 
-        {/* Secondary controls */}
-        <View style={styles.controlsRow}>
-          <TouchableOpacity
-            style={styles.flatBtn}
-            onPress={toggleLoop}
-            activeOpacity={0.65}
-          >
-            <Ionicons
-              name="repeat"
-              size={ICON_SIZE_SM}
-              color={looping ? textColor : mutedTextColor}
-            />
-          </TouchableOpacity>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Fast forward ${SKIP_SECONDS} seconds`}
+          onPress={handleSkipForward}
+          disabled={!status.isLoaded}
+          style={({ pressed }) => [
+            styles.skipBtn,
+            { opacity: !status.isLoaded ? 0.35 : pressed ? 0.55 : 1 },
+          ]}
+        >
+          <MaterialCommunityIcons
+            name="fast-forward-15"
+            size={28}
+            color={inkColor}
+          />
+        </Pressable>
 
-          <TouchableOpacity
-            style={styles.flatBtn}
-            onPress={handleSkipBackward}
-            disabled={!status.isLoaded}
-            activeOpacity={0.65}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Playback speed ${playbackRate}x`}
+          onPress={cyclePlaybackRate}
+          style={({ pressed }) => [
+            styles.speedPill,
+            {
+              backgroundColor:
+                playbackRate !== 1
+                  ? theme.colors.surfaceStrong
+                  : pressed
+                    ? theme.colors.surface
+                    : "transparent",
+              borderColor:
+                playbackRate !== 1 ? theme.colors.border : "transparent",
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.speedText,
+              { color: playbackRate !== 1 ? inkColor : mutedTextColor },
+            ]}
           >
-            <MaterialCommunityIcons
-              name="rewind-10"
-              size={ICON_SIZE_MD}
-              color={status.isLoaded ? textColor : mutedTextColor}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.flatBtn}
-            onPress={handleSkipForward}
-            disabled={!status.isLoaded}
-            activeOpacity={0.65}
-          >
-            <MaterialCommunityIcons
-              name="fast-forward-10"
-              size={ICON_SIZE_MD}
-              color={status.isLoaded ? textColor : mutedTextColor}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.flatBtn}
-            onPress={toggleShuffle}
-            activeOpacity={0.65}
-          >
-            <Ionicons
-              name="shuffle"
-              size={ICON_SIZE_SM}
-              color={shuffling ? textColor : mutedTextColor}
-            />
-          </TouchableOpacity>
-        </View>
+            {playbackRate}x
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-
-  // ── Background pattern ──────────────────────────────────────────────────
-  bgPattern: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    overflow: "hidden",
-  },
-  wave: {
-    position: "absolute",
-  },
-
-  // ── Main content ────────────────────────────────────────────────────
-  mainContent: {
+  loadingFallback: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 28,
   },
-
-  // Title area — centered over rings
-  titleArea: {
+  container: {
+    flex: 1,
+    paddingHorizontal: 26,
+    justifyContent: "space-between",
+  },
+  artworkStage: {
+    flex: 1,
     alignItems: "center",
-    marginBottom: 20,
-    maxWidth: "80%",
+    justifyContent: "center",
+    minHeight: 220,
   },
-  sermonTitle: {
-    fontSize: responsiveFontSize(22),
-    fontFamily: "Philosopher",
-    textAlign: "center",
-    lineHeight: responsiveFontSize(28),
-    marginBottom: 6,
+  stageGlow: {
+    position: "absolute",
+    width: 280,
+    height: 280,
+    borderRadius: 140,
   },
-  artistLabel: {
-    fontSize: responsiveFontSize(13),
-    fontFamily: "Philosopher",
-    letterSpacing: 0.3,
+  ambientRing: {
+    width: 224,
+    height: 224,
+    borderRadius: 112,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: "center",
+    justifyContent: "center",
   },
-
-  // Timer
-  timerText: {
-    fontSize: responsiveFontSize(18),
-    fontFamily: "Philosopher",
-    letterSpacing: 1,
-    marginBottom: 18,
+  orbitalRing: {
+    position: "absolute",
+    width: 196,
+    height: 196,
+    borderRadius: 98,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    alignItems: "center",
   },
-
-  // Progress bar
-  sliderSection: {
-    width: "88%",
-    marginBottom: 24,
+  orbitalNode: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    marginTop: -4,
   },
-  sliderRow: {
+  discFrame: {
+    width: 152,
+    height: 152,
+    borderRadius: 76,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.2,
+    shadowRadius: 24,
+    elevation: 10,
+  },
+  innerGroove: {
+    position: "absolute",
+    width: 124,
+    height: 124,
+    borderRadius: 62,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  waveBars: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 7,
+  },
+  waveBar: {
+    width: 4,
+    borderRadius: 2,
+  },
+  infoBlock: {
+    alignItems: "center",
+    marginBottom: 20,
+    paddingHorizontal: 8,
+  },
+  sermonTitle: {
+    fontSize: responsiveFontSize(23),
+    fontFamily: "Philosopher",
+    textAlign: "center",
+    lineHeight: responsiveFontSize(29),
+    letterSpacing: -0.3,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 10,
+  },
+  metaPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  metaPillText: {
+    fontFamily: "ZillaSlab-SemiBold",
+    fontSize: 11,
+    letterSpacing: 0.3,
+  },
+  locationText: {
+    fontFamily: "ZillaSlab",
+    fontSize: 12,
+  },
+  statusHint: {
+    fontSize: 12,
+    fontFamily: "ZillaSlab",
+    marginTop: 10,
+    textAlign: "center",
+  },
+  sliderSection: {
+    width: "100%",
+    marginBottom: 22,
   },
   sliderTrackWrap: {
-    flex: 1,
-    height: 36,
+    height: 34,
     justifyContent: "center",
   },
   sliderTrackBg: {
@@ -580,70 +692,62 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: -8,
     right: -8,
-    height: 36,
+    height: 34,
   },
   timeRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: -4,
+    marginTop: -2,
   },
   timeText: {
-    fontSize: responsiveFontSize(11),
-    fontFamily: "Philosopher",
-    letterSpacing: 0.2,
+    fontSize: 12,
+    fontFamily: "ZillaSlab-SemiBold",
+    fontVariant: ["tabular-nums"],
+    letterSpacing: 0.3,
   },
-
-  // Play button
+  transportRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 4,
+  },
+  utilityBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  skipBtn: {
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   playBtn: {
     width: PLAY_BTN_SIZE,
     height: PLAY_BTN_SIZE,
     borderRadius: PLAY_BTN_SIZE / 2,
-    justifyContent: "center",
     alignItems: "center",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
+    justifyContent: "center",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.24,
+    shadowRadius: 16,
     elevation: 8,
-    marginBottom: 20,
-    overflow: "hidden",
   },
-  playBtnSheen: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: "48%",
-    borderTopLeftRadius: PLAY_BTN_SIZE / 2,
-    borderTopRightRadius: PLAY_BTN_SIZE / 2,
-  },
-
-  // Secondary controls
-  controlsRow: {
-    flexDirection: "row",
+  speedPill: {
+    minWidth: 44,
+    height: 34,
+    paddingHorizontal: 8,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
     justifyContent: "center",
-    gap: 28,
   },
-  flatBtn: {
-    width: 44,
-    height: 44,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  loadingHint: {
-    fontSize: responsiveFontSize(12),
-    marginBottom: 10,
-    textAlign: "center",
-    opacity: 0.85,
-    fontFamily: "Philosopher",
-  },
-
-  errorText: {
-    fontSize: responsiveFontSize(13),
-    marginBottom: 8,
-    fontFamily: "Philosopher",
-    textAlign: "center",
+  speedText: {
+    fontFamily: "ZillaSlab-SemiBold",
+    fontSize: 12.5,
+    fontVariant: ["tabular-nums"],
   },
 });
 

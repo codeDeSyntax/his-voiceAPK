@@ -31,12 +31,12 @@ const SermonViewOptions = React.memo(({
   const leftInset = Math.max(insets.left + 12, 14);
   const rightInset = Math.max(insets.right + 12, 14);
   const stackGroups = width - leftInset - rightInset < 282 || fontScale > 1.35;
-  const ink = theme.dark ? "#fae7da" : theme.colors.text;
-  const muted = theme.dark ? "#bba99b" : "#85684e";
-  const accent = theme.dark ? "#efb78d" : "#9d532d";
-  const surface = theme.dark ? "rgba(242,205,180,0.07)" : "rgba(93,50,17,0.055)";
-  const selectedSurface = theme.dark ? "rgba(239,183,141,0.12)" : "rgba(157,83,45,0.09)";
-  const border = theme.dark ? "rgba(242,205,180,0.14)" : "rgba(93,50,17,0.13)";
+  const ink = theme.colors.ink;
+  const muted = theme.colors.textMuted;
+  const accent = theme.colors.accent;
+  const surface = theme.colors.surface;
+  const selectedSurface = theme.colors.surfaceStrong;
+  const border = theme.colors.border;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>

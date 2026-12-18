@@ -28,9 +28,8 @@ const TextSermonPlaylist = ({
   const [loading, setLoading] = useState(false);
   const searchRef = useRef<React.ElementRef<typeof TextInput> | null>(null);
 
-  const isDark = theme.dark;
   const textColor = theme.colors.text;
-  const accentColor = isDark ? "#efb78f" : "#995323";
+  const accentColor = theme.colors.accent;
 
   useEffect(() => {
     if (!visible) return;
@@ -80,30 +79,24 @@ const TextSermonPlaylist = ({
             styles.row,
             {
               backgroundColor: pressed
-                ? isDark
-                  ? "rgba(242,205,180,0.12)"
-                  : "rgba(93,50,17,0.10)"
+                ? theme.colors.surfaceStrong
                 : selected
-                  ? isDark
-                    ? "rgba(242,205,180,0.07)"
-                    : "rgba(93,50,17,0.06)"
+                  ? theme.colors.surfaceStrong
                   : index % 2 === 0
-                    ? isDark
-                      ? "rgba(242,205,180,0.025)"
-                      : "rgba(93,50,17,0.025)"
+                    ? theme.colors.surface
                     : "transparent",
               borderLeftColor: selected ? accentColor : "transparent",
             },
           ]}
         >
-          <View style={[styles.icon, { backgroundColor: isDark ? "rgba(242,205,180,0.10)" : "rgba(93,50,17,0.08)" }]}>
+          <View style={[styles.icon, { backgroundColor: theme.colors.surface }]}>
             <Ionicons name="document-text-outline" size={20} color={accentColor} />
           </View>
           <View style={styles.body}>
             <Text numberOfLines={1} style={[styles.title, { color: textColor }]}>
               {item.title}
             </Text>
-            <Text numberOfLines={1} style={[styles.meta, { color: isDark ? `${textColor}70` : "#5d321180" }]}>
+            <Text numberOfLines={1} style={[styles.meta, { color: theme.colors.textMuted }]}>
               {item.date || item.year || "Unknown date"}
               {item.location ? `  •  ${item.location}` : ""}
             </Text>
@@ -111,12 +104,12 @@ const TextSermonPlaylist = ({
           <Ionicons
             name={selected ? "checkmark-circle" : "chevron-forward"}
             size={selected ? 22 : 16}
-            color={selected ? accentColor : isDark ? `${textColor}45` : "#5d321155"}
+            color={selected ? accentColor : theme.colors.textFaint}
           />
         </Pressable>
       );
     },
-    [accentColor, currentSermon?.id, handleSelect, isDark, textColor],
+    [accentColor, currentSermon?.id, handleSelect, textColor, theme.colors.surface, theme.colors.textFaint, theme.colors.textMuted],
   );
 
   return (
@@ -128,24 +121,24 @@ const TextSermonPlaylist = ({
           </Pressable>
           <View style={styles.headerCenter}>
             <Text style={[styles.headerTitle, { color: textColor }]}>Text Sermons</Text>
-            <Text style={[styles.headerSubtitle, { color: isDark ? `${textColor}80` : "#5d3211" }]}>
+            <Text style={[styles.headerSubtitle, { color: theme.colors.textMuted }]}>
               Choose a message to read
             </Text>
           </View>
           <View style={styles.closeButton} />
         </View>
-        <View style={[styles.search, { backgroundColor: isDark ? "rgba(255,255,255,0.07)" : "rgba(93,50,17,0.06)" }]}>
-          <MaterialIcons name="search" size={19} color={isDark ? `${textColor}70` : "#5d321180"} />
+        <View style={[styles.search, { backgroundColor: theme.colors.surface }]}>
+          <MaterialIcons name="search" size={19} color={theme.colors.textMuted} />
           <TextInput
             ref={searchRef}
             value={query}
             onChangeText={setQuery}
             placeholder="Search sermons..."
-            placeholderTextColor={isDark ? `${textColor}55` : "#5d321166"}
+            placeholderTextColor={theme.colors.textFaint}
             style={[styles.searchInput, { color: textColor }]}
             autoCorrect={false}
           />
-          {query ? <Pressable onPress={() => setQuery("")}><Ionicons name="close-circle" size={18} color={isDark ? `${textColor}70` : "#5d321180"} /></Pressable> : null}
+          {query ? <Pressable onPress={() => setQuery("")}><Ionicons name="close-circle" size={18} color={theme.colors.textMuted} /></Pressable> : null}
         </View>
         {loading ? (
           <View style={styles.loading}><ActivityIndicator color={accentColor} /></View>
@@ -156,7 +149,7 @@ const TextSermonPlaylist = ({
             keyExtractor={(item) => String(item.id)}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.list}
-            ListEmptyComponent={<Text style={[styles.empty, { color: isDark ? `${textColor}70` : "#5d321180" }]}>No text sermons found</Text>}
+            ListEmptyComponent={<Text style={[styles.empty, { color: theme.colors.textMuted }]}>No text sermons found</Text>}
           />
         )}
       </View>

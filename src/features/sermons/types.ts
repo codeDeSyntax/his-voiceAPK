@@ -55,7 +55,12 @@ export interface CurrentSermonSearchProps {
   onNavigateToResult: (index: number, searchPhrase: string) => void;
   selectedSermon: Sermon | null;
 }
-export interface AudioPlayerProps { audioUrl: string | null; sermonTitle: string }
+export interface AudioPlayerProps {
+  audioUrl: string | null;
+  sermonTitle: string;
+  sermonDate?: string | null;
+  sermonLocation?: string | null;
+}
 export interface AudioPlaylistProps {
   visible: boolean;
   onClose: () => void;

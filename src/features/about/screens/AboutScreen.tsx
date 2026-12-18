@@ -1,23 +1,17 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
-  StyleSheet,
   Linking,
   TouchableOpacity,
   ScrollView,
   Image,
   SafeAreaView,
-  Platform,
-  ImageBackground,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
   FadeInDown,
   FadeInUp,
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
 } from "react-native-reanimated";
 import { useAppContext } from "../../../providers/SermonProvider";
 import { useRouter } from "expo-router";
@@ -25,107 +19,91 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import DraggableFloatingButton from "../../../shared/components/FloatButton";
 import type { AboutCardProps, AboutIconName } from "../types";
 
+const ModernCard = ({ icon, title, subtitle, children, onPress, delay = 0 }: AboutCardProps) => {
+  const { theme } = useAppContext();
+  const [pressed, setPressed] = useState(false);
+
+  return (
+    <Animated.View entering={FadeInDown.delay(delay).duration(600)}>
+      <TouchableOpacity
+        onPress={onPress}
+        onPressIn={onPress ? () => setPressed(true) : undefined}
+        onPressOut={onPress ? () => setPressed(false) : undefined}
+        activeOpacity={1}
+        disabled={!onPress}
+        style={{
+          paddingVertical: 20,
+          paddingHorizontal: 4,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.dark
+            ? "rgba(255, 255, 255, 0.05)"
+            : "rgba(0, 0, 0, 0.05)",
+          opacity: pressed ? 0.7 : 1,
+        }}
+      >
+        {/* Card Header */}
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            marginBottom: subtitle || children ? 12 : 0,
+          }}
+        >
+          <Ionicons
+            name={icon}
+            size={28}
+            color={theme.colors.text}
+            style={{ marginRight: 16 }}
+          />
+
+          <View style={{ flex: 1 }}>
+            <Text
+              style={{
+                fontSize: 18,
+                fontWeight: "600",
+                fontFamily: "ZillaSlab",
+                color: theme.colors.text,
+                letterSpacing: 0.3,
+              }}
+            >
+              {title}
+            </Text>
+            {subtitle && (
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: theme.colors.text + "60",
+                  marginTop: 4,
+                  fontFamily: "ZillaSlab",
+                }}
+              >
+                {subtitle}
+              </Text>
+            )}
+          </View>
+
+          {onPress && (
+            <Ionicons
+              name="chevron-forward"
+              size={22}
+              color={theme.colors.text + "40"}
+            />
+          )}
+        </View>
+
+        {children}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+};
+
 function About() {
   const { theme } = useAppContext();
   const navigation = useRouter();
   const insets = useSafeAreaInsets();
-  const [pressedCard, setPressedCard] = useState<string | null>(null);
 
   const handleLinkPress = (url: string) => {
     Linking.openURL(url);
-  };
-
-  
-
-  const ModernCard = ({ icon, title, subtitle, children, onPress, delay = 0, cardId }: AboutCardProps) => {
-    const scaleValue = useRef(useSharedValue(1)).current;
-
-    const animatedStyle = useAnimatedStyle(() => ({
-      transform: [{ scale: scaleValue.value }],
-    }));
-
-    const handlePressIn = () => {
-      scaleValue.value = withSpring(0.98);
-      setPressedCard(cardId);
-    };
-
-    const handlePressOut = () => {
-      scaleValue.value = withSpring(1);
-      setPressedCard(null);
-    };
-
-    return (
-      <Animated.View entering={FadeInDown.delay(delay).duration(600)}>
-        <TouchableOpacity
-          onPress={onPress}
-          onPressIn={onPress ? handlePressIn : undefined}
-          onPressOut={onPress ? handlePressOut : undefined}
-          activeOpacity={onPress ? 1 : 1}
-          disabled={!onPress}
-          style={{
-            paddingVertical: 20,
-            paddingHorizontal: 4,
-            borderBottomWidth: 1,
-            borderBottomColor: theme.dark
-              ? "rgba(255, 255, 255, 0.05)"
-              : "rgba(0, 0, 0, 0.05)",
-            opacity: pressedCard === cardId ? 0.7 : 1,
-          }}
-        >
-          {/* Card Header */}
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              marginBottom: subtitle || children ? 12 : 0,
-            }}
-          >
-            <Ionicons
-              name={icon}
-              size={28}
-              color={theme.colors.text}
-              style={{ marginRight: 16 }}
-            />
-
-            <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  fontSize: 18,
-                  fontWeight: "600",
-                  fontFamily: "ZillaSlab",
-                  color: theme.colors.text,
-                  letterSpacing: 0.3,
-                }}
-              >
-                {title}
-              </Text>
-              {subtitle && (
-                <Text
-                  style={{
-                    fontSize: 14,
-                    color: theme.colors.text + "60",
-                    marginTop: 4,
-                    fontFamily: "ZillaSlab",
-                  }}
-                >
-                  {subtitle}
-                </Text>
-              )}
-            </View>
-
-            {onPress && (
-              <Ionicons
-                name="chevron-forward"
-                size={22}
-                color={theme.colors.text + "40"}
-              />
-            )}
-          </View>
-
-          {children}
-        </TouchableOpacity>
-      </Animated.View>
-    );
   };
 
 return (
@@ -204,7 +182,7 @@ return (
               <Text
                 style={{
                   fontWeight: "700",
-                  color: theme.dark ? theme.colors.hlight : "#5d3211",
+                  color: theme.colors.accent,
                 }}
               >
                 His Voice
@@ -228,9 +206,7 @@ return (
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                backgroundColor: theme.dark
-                  ? "rgba(213, 122, 62, 0.1)"
-                  : "rgba(93, 50, 17, 0.1)",
+                backgroundColor: theme.colors.surface,
                 padding: 12,
                 borderRadius: 12,
                 marginTop: 8,
@@ -239,12 +215,12 @@ return (
               <Ionicons
                 name="globe-outline"
                 size={18}
-                color={theme.dark ? theme.colors.hlight : "#5d3211"}
+                color={theme.colors.accent}
               />
               <Text
                 style={{
                   fontSize: 14,
-                  color: theme.dark ? theme.colors.hlight : "#5d3211",
+                  color: theme.colors.accent,
                   marginLeft: 8,
                   fontFamily: "ZillaSlab",
                   fontWeight: "500",
@@ -282,9 +258,7 @@ return (
                       width: 24,
                       height: 24,
                       borderRadius: 12,
-                      backgroundColor: theme.dark
-                        ? "rgba(213, 122, 62, 0.1)"
-                        : "rgba(93, 50, 17, 0.1)",
+                      backgroundColor: theme.colors.surface,
                       justifyContent: "center",
                       alignItems: "center",
                       marginRight: 12,
@@ -293,7 +267,7 @@ return (
                     <Ionicons
                       name={feature.icon}
                       size={12}
-                      color={theme.dark ? theme.colors.hlight : "#5d3211"}
+                      color={theme.colors.accent}
                     />
                   </View>
                   <Text
@@ -423,9 +397,7 @@ return (
                   <Ionicons
                     name={social.icon as AboutIconName}
                     size={20}
-                    color={
-                      theme.dark ? theme.colors.hlight + "30" : "#5d321120"
-                    }
+                    color={theme.colors.textFaint}
                   />
                 </TouchableOpacity>
               ))}

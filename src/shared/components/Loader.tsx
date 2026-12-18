@@ -40,8 +40,8 @@ export const Spinner = ({ backgroundColor, compact = false, size = 84 }: Spinner
   const dark = theme?.dark ?? true;
 
   // Colors: outline pill shells & solid inner fills using theme colors
-  const strokeColor = dark ? "rgba(242, 205, 180, 0.40)" : "rgba(93, 50, 17, 0.35)";
-  const fillColor = dark ? "#f2cdb4" : "#5d3211";
+  const strokeColor = dark ? "rgba(255, 255, 255, 0.35)" : "rgba(17, 17, 17, 0.28)";
+  const fillColor = theme?.colors?.accent ?? (dark ? "#F5F5F7" : "#111111");
   const radius = size / 2;
 
   return (

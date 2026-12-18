@@ -26,6 +26,7 @@ import AppSettings from "../components/AppSettings";
 import SavingModal from "../components/SavingModal";
 import DraggableFloatingButton from "../../../shared/components/FloatButton";
 import { useRouter } from "expo-router";
+import { LIGHT_COLORS } from "../../../shared/theme/theme";
 import type { ReaderSettings } from "../types";
 
 // Constants moved here to be accessible to all components
@@ -50,15 +51,15 @@ export const COLOR_OPTIONS = [
 // Default settings constant
 const DEFAULT_SETTINGS = {
   darkMode: false,
-  backgroundColor: "#faeed1",
+  backgroundColor: LIGHT_COLORS.background,
   fontSize: 22,
   fontFamily: "Lora",
-  textColor: "#5d3211",
-  accentColor: "#512914",
+  textColor: LIGHT_COLORS.text,
+  accentColor: LIGHT_COLORS.accent,
 };
 
 // Fixed accent color constant
-const FIXED_ACCENT_COLOR = "#643819";
+const FIXED_ACCENT_COLOR = LIGHT_COLORS.accent;
 
 const Settings = React.memo(() => {
   const {

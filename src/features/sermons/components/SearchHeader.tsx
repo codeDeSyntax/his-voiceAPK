@@ -52,18 +52,12 @@ const SearchHeader = React.memo(({ theme, onSearchChange, onOpenViewOptions, has
   const animatedBg = focusAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [
-      theme.dark ? "rgba(255,255,255,0.085)" : "rgba(93,50,17,0.070)",
-      theme.dark ? "rgba(242,205,180,0.105)" : "rgba(93,50,17,0.090)",
+      theme.colors.surface,
+      theme.colors.surfaceStrong,
     ],
   });
 
-  const iconColor = theme.dark
-    ? value
-      ? "rgba(242,205,180,0.80)"
-      : "rgba(255,255,255,0.42)"
-    : value
-      ? "#5d3211"
-      : "rgba(93,50,17,0.48)";
+  const iconColor = value ? theme.colors.accent : theme.colors.textFaint;
 
   return (
     <View
@@ -99,7 +93,7 @@ const SearchHeader = React.memo(({ theme, onSearchChange, onOpenViewOptions, has
             paddingHorizontal: 6,
             fontSize: 14,
             minHeight: 44,
-            color: theme.dark ? theme.colors.text : "#1a0e07",
+            color: theme.colors.text,
             fontFamily: "ZillaSlab",
           }}
           accessibilityLabel="Search sermons by title, date, or year"
@@ -108,10 +102,8 @@ const SearchHeader = React.memo(({ theme, onSearchChange, onOpenViewOptions, has
           onChangeText={handleChange}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          placeholderTextColor={
-            theme.dark ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.35)"
-          }
-          selectionColor={theme.dark ? theme.colors.text : "#5d3211"}
+          placeholderTextColor={theme.colors.textFaint}
+          selectionColor={theme.colors.accent}
           spellCheck={false}
           autoCorrect={false}
           returnKeyType="search"
@@ -135,9 +127,7 @@ const SearchHeader = React.memo(({ theme, onSearchChange, onOpenViewOptions, has
             <AntDesign
               name="close"
               size={12}
-              color={
-                theme.dark ? "rgba(242,205,180,0.72)" : "rgba(40,20,10,0.58)"
-              }
+              color={theme.colors.textMuted}
             />
           </TouchableOpacity>
         )}
@@ -145,7 +135,7 @@ const SearchHeader = React.memo(({ theme, onSearchChange, onOpenViewOptions, has
           height: 18,
           width: 1,
           marginLeft: 3,
-          backgroundColor: theme.dark ? "rgba(242,205,180,0.15)" : "rgba(93,50,17,0.15)",
+          backgroundColor: theme.colors.divider,
         }} />
         <TouchableOpacity
           accessibilityRole="button"
@@ -159,7 +149,7 @@ const SearchHeader = React.memo(({ theme, onSearchChange, onOpenViewOptions, has
           <Ionicons
             name="options-outline"
             size={22}
-            color={theme.dark ? "#efb78f" : "#633b23"}
+            color={theme.colors.accent}
           />
           {hasActiveViewOptions && (
             <View style={{
@@ -169,7 +159,7 @@ const SearchHeader = React.memo(({ theme, onSearchChange, onOpenViewOptions, has
               width: 5,
               height: 5,
               borderRadius: 3,
-              backgroundColor: theme.dark ? "#efb78f" : "#995323",
+              backgroundColor: theme.colors.accent,
             }} />
           )}
         </TouchableOpacity>
