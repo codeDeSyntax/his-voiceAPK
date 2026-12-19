@@ -1,4 +1,13 @@
 import * as Font from "expo-font";
+import {
+  AntDesign,
+  Feather,
+  FontAwesome,
+  FontAwesome5,
+  Ionicons,
+  MaterialCommunityIcons,
+  MaterialIcons,
+} from "@expo/vector-icons";
 
 const zillaRegular = require("../../../assets/fonts/ZillaSlab-Regular.ttf");
 const zillaSemiBold = require("../../../assets/fonts/ZillaSlab-SemiBold.ttf");
@@ -17,6 +26,13 @@ export const CORE_FONTS = {
   Philosopher: philosopher,
   "Philosopher-Regular": philosopher,
   Lora: require("../../../assets/fonts/Lora-VariableFont_wght.ttf"),
+  ...AntDesign.font,
+  ...Feather.font,
+  ...FontAwesome.font,
+  ...FontAwesome5.font,
+  ...Ionicons.font,
+  ...MaterialCommunityIcons.font,
+  ...MaterialIcons.font,
 };
 
 const OPTIONAL_READING_FONTS: Record<string, number> = {
